@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-app-bg: var(--background);
+  --color-app-card: var(--card-bg);
+  --color-app-text: var(--text-main);
+  --color-app-muted: var(--text-muted);
+  --color-app-border: var(--border-color);
+  --color-app-header: var(--header-bg);
+  --color-app-input: var(--input-bg);
+}
+
+:root {
+  --background: #f8fafc; /* slate-50 */
+  --card-bg: #ffffff;
+  --header-bg: #ffffff;
+  --text-main: #1e293b; /* slate-800 */
+  --text-muted: #64748b; /* slate-500 */
+  --border-color: #e2e8f0; /* slate-200 */
+  --input-bg: #f8fafc;
+}
+
+[data-theme='dark'] {
+  --background: #0f172a; /* slate-900 */
+  --card-bg: #1e293b; /* slate-800 */
+  --header-bg: #1e293b;
+  --text-main: #f1f5f9; /* slate-100 */
+  --text-muted: #94a3b8; /* slate-400 */
+  --border-color: #334155; /* slate-700 */
+  --input-bg: #334155;
+}
+
+[data-theme='night'] {
+  --background: #000000;
+  --card-bg: #0a0a0a;
+  --header-bg: #0a0a0a;
+  --text-main: #ffffff;
+  --text-muted: #a1a1aa; /* zinc-400 */
+  --border-color: #27272a; /* zinc-800 */
+  --input-bg: #18181b; /* zinc-900 */
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--background);
+  color: var(--text-main);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+#root {
+  min-height: 100vh;
+}
