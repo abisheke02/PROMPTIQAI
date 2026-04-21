@@ -58,7 +58,14 @@ export default function History() {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(r => r.json())
-      .then(data => { setAllRows(data); setLoading(false) })
+      .then(data => {
+        if (Array.isArray(data)) {
+          setAllRows(data);
+        } else {
+          setAllRows([]);
+        }
+        setLoading(false);
+      })
       .catch(() => setLoading(false))
   }, [])
 

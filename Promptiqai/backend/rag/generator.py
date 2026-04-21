@@ -15,7 +15,7 @@ def generate(prompt: str):
             f'{ollama_url}/api/generate',
             json={'model': model, 'prompt': prompt, 'stream': True},
             stream=True,
-            timeout=120,
+            timeout=(10, 600),
         )
         response.raise_for_status()
 

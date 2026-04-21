@@ -1,5 +1,6 @@
 import os
 from sqlalchemy import create_engine, text
+from passlib.hash import bcrypt
 
 _engine = None
 
@@ -11,7 +12,6 @@ def _get_engine():
     return _engine
 
 def init_db():
-    """Create tables if they don't exist (fallback if init.sql didn't run)."""
     engine = _get_engine()
     try:
         with engine.connect() as conn:
@@ -20,8 +20,12 @@ def init_db():
                     id SERIAL PRIMARY KEY,
                     email TEXT UNIQUE NOT NULL,
                     role TEXT NOT NULL,
+                    password_hash TEXT,
                     created_at TIMESTAMP DEFAULT NOW()
                 )
+            """))
+            conn.execute(text("""
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT
             """))
             conn.execute(text("""
                 CREATE TABLE IF NOT EXISTS audit_log (
@@ -32,21 +36,129 @@ def init_db():
                     timestamp TIMESTAMP DEFAULT NOW()
                 )
             """))
-            # Seed demo users
+            conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT
+                )
+            """))
+            # Seed demo users with hashed passwords
+            demo_hash = bcrypt.hash('demo123')
             for email, role in [
                 ('analyst@demo.com', 'analyst'),
                 ('manager@demo.com', 'manager'),
                 ('admin@demo.com', 'admin'),
             ]:
-                conn.execute(text(
-                    "INSERT INTO users (email, role) VALUES (:e, :r) ON CONFLICT (email) DO NOTHING"
-                ), {'e': email, 'r': role})
+                conn.execute(text("""
+                    INSERT INTO users (email, role, password_hash)
+                    VALUES (:e, :r, :h)
+                    ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash
+                """), {'e': email, 'r': role, 'h': demo_hash})
             conn.commit()
     except Exception as e:
         print(f'[db] init_db warning: {e}')
 
+
+# ── Auth ──────────────────────────────────────────────────────────────────────
+
+def verify_login(email: str, password: str):
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            row = conn.execute(text(
+                "SELECT id, email, role, password_hash FROM users WHERE email = :e"
+            ), {'e': email}).fetchone()
+            if row and row[3] and bcrypt.verify(password, row[3]):
+                return {'id': row[0], 'email': row[1], 'role': row[2]}
+    except Exception as e:
+        print(f'[db] verify_login error: {e}')
+    return None
+
+
+# ── User management ───────────────────────────────────────────────────────────
+
+def get_users():
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text(
+                "SELECT id, email, role, created_at FROM users ORDER BY created_at DESC"
+            )).fetchall()
+            return [{'id': r[0], 'email': r[1], 'role': r[2],
+                     'created_at': r[3].isoformat() if r[3] else None} for r in rows]
+    except Exception as e:
+        print(f'[db] get_users error: {e}')
+        return []
+
+def create_user(email: str, password: str, role: str):
+    engine = _get_engine()
+    try:
+        hashed = bcrypt.hash(password)
+        with engine.connect() as conn:
+            conn.execute(text("""
+                INSERT INTO users (email, role, password_hash)
+                VALUES (:e, :r, :h)
+            """), {'e': email, 'r': role, 'h': hashed})
+            conn.commit()
+        return True
+    except Exception as e:
+        print(f'[db] create_user error: {e}')
+        return False
+
+def delete_user(user_id: int):
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("DELETE FROM users WHERE id = :id"), {'id': user_id})
+            conn.commit()
+        return True
+    except Exception as e:
+        print(f'[db] delete_user error: {e}')
+        return False
+
+def update_user_role(user_id: int, role: str):
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("UPDATE users SET role = :r WHERE id = :id"), {'r': role, 'id': user_id})
+            conn.commit()
+        return True
+    except Exception as e:
+        print(f'[db] update_user_role error: {e}')
+        return False
+
+
+# ── Settings ──────────────────────────────────────────────────────────────────
+
+def get_settings() -> dict:
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text("SELECT key, value FROM settings")).fetchall()
+            return {r[0]: r[1] for r in rows}
+    except Exception as e:
+        print(f'[db] get_settings error: {e}')
+        return {}
+
+def save_settings(data: dict):
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            for k, v in data.items():
+                conn.execute(text("""
+                    INSERT INTO settings (key, value) VALUES (:k, :v)
+                    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+                """), {'k': k, 'v': str(v)})
+            conn.commit()
+        return True
+    except Exception as e:
+        print(f'[db] save_settings error: {e}')
+        return False
+
+
+# ── Audit log ─────────────────────────────────────────────────────────────────
+
 def log_query(user_id: int, query: str, doc_ids: list):
-    """Write a query to the audit log."""
     engine = _get_engine()
     try:
         with engine.connect() as conn:
@@ -59,7 +171,6 @@ def log_query(user_id: int, query: str, doc_ids: list):
         print(f'[db] log_query error: {e}')
 
 def get_stats() -> dict:
-    """Return platform-wide stats for the dashboard."""
     engine = _get_engine()
     try:
         with engine.connect() as conn:
@@ -72,60 +183,41 @@ def get_stats() -> dict:
             )).scalar()
             recent = conn.execute(text("""
                 SELECT a.query, a.retrieved_doc_ids, a.timestamp, u.email, u.role
-                FROM audit_log a
-                LEFT JOIN users u ON a.user_id = u.id
+                FROM audit_log a LEFT JOIN users u ON a.user_id = u.id
                 ORDER BY a.timestamp DESC LIMIT 5
             """))
             recent_queries = [
-                {
-                    'query': r[0],
-                    'doc_count': len(r[1] or []),
-                    'timestamp': r[2].isoformat() if r[2] else None,
-                    'user_email': r[3],
-                    'user_role': r[4],
-                }
+                {'query': r[0], 'doc_count': len(r[1] or []),
+                 'timestamp': r[2].isoformat() if r[2] else None,
+                 'user_email': r[3], 'user_role': r[4]}
                 for r in recent
             ]
-        return {
-            'total_queries': total_queries,
-            'queries_today': queries_today,
-            'active_users': active_users,
-            'recent_queries': recent_queries,
-        }
+        return {'total_queries': total_queries, 'queries_today': queries_today,
+                'active_users': active_users, 'recent_queries': recent_queries}
     except Exception as e:
         print(f'[db] get_stats error: {e}')
         return {'total_queries': 0, 'queries_today': 0, 'active_users': 0, 'recent_queries': []}
 
 def get_history(user_id: int, role: str = 'analyst') -> list:
-    """Return audit log. Managers and admins see all users; analysts see only their own."""
     engine = _get_engine()
     try:
         with engine.connect() as conn:
             if role in ('manager', 'admin'):
                 result = conn.execute(text("""
                     SELECT a.query, a.retrieved_doc_ids, a.timestamp, u.email, u.role
-                    FROM audit_log a
-                    LEFT JOIN users u ON a.user_id = u.id
-                    ORDER BY a.timestamp DESC
-                    LIMIT 200
+                    FROM audit_log a LEFT JOIN users u ON a.user_id = u.id
+                    ORDER BY a.timestamp DESC LIMIT 500
                 """))
             else:
                 result = conn.execute(text("""
                     SELECT a.query, a.retrieved_doc_ids, a.timestamp, u.email, u.role
-                    FROM audit_log a
-                    LEFT JOIN users u ON a.user_id = u.id
-                    WHERE a.user_id = :uid
-                    ORDER BY a.timestamp DESC
-                    LIMIT 200
+                    FROM audit_log a LEFT JOIN users u ON a.user_id = u.id
+                    WHERE a.user_id = :uid ORDER BY a.timestamp DESC LIMIT 500
                 """), {'uid': user_id})
             return [
-                {
-                    'query': row[0],
-                    'retrieved_doc_ids': row[1] or [],
-                    'timestamp': row[2].isoformat() if row[2] else None,
-                    'user_email': row[3],
-                    'user_role': row[4],
-                }
+                {'query': row[0], 'retrieved_doc_ids': row[1] or [],
+                 'timestamp': row[2].isoformat() if row[2] else None,
+                 'user_email': row[3], 'user_role': row[4]}
                 for row in result
             ]
     except Exception as e:
