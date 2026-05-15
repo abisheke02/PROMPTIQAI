@@ -6,14 +6,9 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends curl && rm 
 
 COPY requirements.txt .
 
-# Install CPU-only torch first (avoids 1.5GB CUDA packages).
-# Long timeout + retries handles slow/flaky connections.
-RUN pip install --no-cache-dir --timeout 300 --retries 5 \
-    torch \
-    --index-url https://download.pytorch.org/whl/cpu
-
-# Install all other dependencies
-RUN pip install --no-cache-dir --timeout 120 --retries 5 -r requirements.txt
+RUN pip install --no-cache-dir --timeout 120 --retries 5 \
+    --trusted-host pypi.org --trusted-host files.pythonhosted.org \
+    -r requirements.txt
 
 COPY . .
 
