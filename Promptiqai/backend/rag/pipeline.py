@@ -20,10 +20,10 @@ def rag_query(
     Returns: (token_generator, sources_list)
     """
     # Step 1 — Retrieve more candidates for re-ranking
-    chunks = retrieve(question, top_k=10, department=department)
+    chunks = retrieve(question, top_k=8, department=department)
 
-    # Step 2 — Re-rank and keep top 5
-    ranked = rerank(question, chunks, top_k=5)
+    # Step 2 — Re-rank and keep top 3
+    ranked = rerank(question, chunks, top_k=3)
 
     # Step 3 — Build prompt with history
     prompt = build_prompt(ranked, question, history=history or [])

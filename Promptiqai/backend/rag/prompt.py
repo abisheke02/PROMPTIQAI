@@ -9,7 +9,7 @@ def build_prompt(context_chunks: list, question: str, history: list = None) -> s
         context = 'No relevant documents were found in the knowledge base.'
     else:
         context = '\n\n---\n\n'.join([
-            f"[Source {i+1} | Doc: {c['doc_id']} | Dept: {c['department']} | Type: {c.get('doc_type','unknown')}]\n{c['content']}"
+            f"[Source {i+1} | Doc: {c['doc_id']} | Dept: {c['department']}]\n{c['content'][:400]}"
             for i, c in enumerate(context_chunks)
         ])
 

@@ -13,9 +13,12 @@ def generate(prompt: str):
     try:
         response = requests.post(
             f'{ollama_url}/api/generate',
-            json={'model': model, 'prompt': prompt, 'stream': True},
+            json={
+                'model': model, 'prompt': prompt, 'stream': True,
+                'options': {'num_predict': 350, 'num_ctx': 2048, 'temperature': 0.1},
+            },
             stream=True,
-            timeout=(10, 600),
+            timeout=(30, 300),
         )
         response.raise_for_status()
 
