@@ -57,7 +57,7 @@ services:
       - DB_URL=postgresql://admin:${DB_PASSWORD:-demo123}@postgres:5432/promptiq
       - ELASTIC_URL=http://elasticsearch:9200
       - OLLAMA_URL=http://ollama:11434
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
+      - OLLAMA_MODEL=llama3
       - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
       - JWT_ALGORITHM=${JWT_ALGORITHM:-HS256}
       - JWT_EXPIRE_HOURS=${JWT_EXPIRE_HOURS:-8}

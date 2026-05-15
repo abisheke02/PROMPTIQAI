@@ -21,7 +21,7 @@ from .prompt    import build_prompt
 from .generator import generate
 
 OLLAMA_URL = os.getenv('OLLAMA_URL', 'http://ollama:11434')
-MODEL      = os.getenv('OLLAMA_MODEL', 'qwen3')
+MODEL      = os.getenv('OLLAMA_MODEL', 'llama3')
 DB_HOST    = os.getenv('DATABRICKS_HOST', '')
 DB_TOKEN   = os.getenv('DATABRICKS_TOKEN', '')
 ES_URL     = os.getenv('ELASTIC_URL', 'http://elasticsearch:9200')

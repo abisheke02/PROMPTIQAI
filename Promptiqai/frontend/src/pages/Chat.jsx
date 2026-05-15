@@ -128,7 +128,7 @@ export default function Chat() {
                   <span className='text-blue-600 text-2xl font-bold'>PQ</span>
                 </div>
                 <h2 className='text-xl font-bold text-app-text mb-2'>Ask your internal knowledge base</h2>
-                <p className='text-sm text-app-muted mb-1 max-w-sm mx-auto'>Powered by Qwen3 — answers continue even when you switch tabs</p>
+                <p className='text-sm text-app-muted mb-1 max-w-sm mx-auto'>Powered by Llama3 — answers continue even when you switch tabs</p>
                 <p className='text-[10px] text-app-muted mb-8 font-bold uppercase tracking-widest'>Multi-turn memory · Re-ranked results · LLM judge</p>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto'>
                   {SUGGESTED.map(s => (
