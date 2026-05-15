@@ -24,17 +24,18 @@ def retrieve(query: str, top_k: int = 5, department: str = None) -> list:
     """
     q_vector = _embed(query)
 
-    knn_query = {
-        'knn': {
-            'field': 'vector',
-            'query_vector': q_vector,
-            'k': top_k,
-            'num_candidates': 50,
-        }
+    knn_inner = {
+        'field': 'vector',
+        'query_vector': q_vector,
+        'k': top_k,
+        'num_candidates': 50,
     }
 
+    # Filter must be INSIDE the knn object (ES 8.x requirement)
     if department:
-        knn_query['filter'] = {'term': {'department': department}}
+        knn_inner['filter'] = {'term': {'department': department}}
+
+    knn_query = {'knn': knn_inner}
 
     try:
         resp = requests.post(

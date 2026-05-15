@@ -1,4 +1,6 @@
 import os, io, json, time as _time
+from connectors.jira  import get_jira
+from connectors.hrms  import get_hrms, get_leave_report_demo, get_headcount_demo, DEMO_LEAVE_DATA, DEMO_HEADCOUNT
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -12,8 +14,11 @@ from db.audit import (
     log_query, get_history, get_stats, init_db,
     verify_login, get_users, create_user, delete_user, update_user_role,
     get_settings, save_settings,
+    save_message, get_session_history,
 )
 from rag.pipeline import rag_query
+from rag.judge   import judge as llm_judge
+from rag.agent   import agentic_query
 
 SECRET_KEY   = os.getenv('JWT_SECRET', 'change-me-in-production')
 ALGORITHM    = os.getenv('JWT_ALGORITHM', 'HS256')
@@ -80,19 +85,55 @@ def login(req: LoginRequest):
 
 # ── Query ─────────────────────────────────────────────────────────────────────
 class QueryRequest(BaseModel):
-    question: str
+    question:   str
     department: str = None
+    session_id: str = None
+    use_agent:  bool = True   # set False to force plain RAG
 
 @app.post('/query')
 async def query(req: QueryRequest, user=Depends(get_current_user)):
-    generator, sources = rag_query(req.question, user_id=user['id'], department=req.department)
+    history = get_session_history(req.session_id) if req.session_id else []
+
+    if req.session_id:
+        save_message(req.session_id, user['id'], 'user', req.question)
+
+    # Route through agent (smart routing) or plain RAG
+    try:
+        if req.use_agent:
+            generator, sources, tool_used = agentic_query(
+                req.question, department=req.department, history=history
+            )
+        else:
+            generator, sources = rag_query(
+                req.question, user_id=user['id'],
+                department=req.department, history=history,
+            )
+            tool_used = 'rag'
+    except Exception:
+        generator, sources = rag_query(
+            req.question, user_id=user['id'],
+            department=req.department, history=history,
+        )
+        tool_used = 'rag_fallback'
+
     doc_ids = [s['doc_id'] for s in sources]
     log_query(user['id'], req.question, doc_ids)
 
     def stream():
-        yield json.dumps({'sources': sources}) + '\n'
+        yield json.dumps({'sources': sources, 'tool': tool_used}) + '\n'
+        full_answer = []
         for token in generator:
+            full_answer.append(token)
             yield token
+
+        if req.session_id:
+            answer_text = ''.join(full_answer)
+            save_message(req.session_id, user['id'], 'assistant', answer_text)
+            try:
+                verdict = llm_judge(req.question, answer_text)
+                yield '\n' + json.dumps({'__judge__': verdict})
+            except Exception:
+                pass
 
     return StreamingResponse(stream(), media_type='text/event-stream')
 
@@ -100,6 +141,10 @@ async def query(req: QueryRequest, user=Depends(get_current_user)):
 @app.get('/history')
 async def history(user=Depends(get_current_user)):
     return get_history(user['id'], role=user['role'])
+
+@app.get('/session/{session_id}')
+async def session_history(session_id: str, user=Depends(get_current_user)):
+    return get_session_history(session_id, limit=20)
 
 # ── Stats ─────────────────────────────────────────────────────────────────────
 @app.get('/stats')
@@ -259,8 +304,11 @@ async def branding():
 @app.post('/sync')
 async def sync(user=Depends(require_admin_or_manager)):
     try:
-        db_host  = os.getenv('DATABRICKS_HOST', '')
-        db_token = os.getenv('DATABRICKS_TOKEN', '')
+        # Read from Settings DB first, fall back to .env
+        s        = get_settings()
+        db_host  = s.get('databricks_host') or os.getenv('DATABRICKS_HOST', '')
+        db_token = s.get('databricks_token') or os.getenv('DATABRICKS_TOKEN', '')
+        db_table = s.get('databricks_table') or 'promptiq.documents'
         headers  = {'Authorization': f'Bearer {db_token}', 'Content-Type': 'application/json'}
 
         wh = _req.get(f'{db_host}/api/2.0/sql/warehouses', headers=headers, timeout=15).json()
@@ -269,7 +317,7 @@ async def sync(user=Depends(require_admin_or_manager)):
 
         r = _req.post(f'{db_host}/api/2.0/sql/statements', headers=headers, json={
             'warehouse_id': wh_id,
-            'statement': 'SELECT id, content, department, doc_type FROM promptiq.documents',
+            'statement': f'SELECT id, content, department, doc_type FROM {db_table}',
             'wait_timeout': '50s'
         }).json()
 
@@ -287,9 +335,18 @@ async def sync(user=Depends(require_admin_or_manager)):
         docs = [{'id': row[0], 'content': row[1], 'department': row[2], 'doc_type': row[3]}
                 for row in r.get('result', {}).get('data_array', [])]
 
-        # Recreate index
-        _req.delete(f'{ES_URL}/{INDEX}', timeout=10)
+        # Delete only Databricks records — preserve policy docs (POL-*)
         _ensure_index()
+        _es('POST', f'{INDEX}/_delete_by_query', {
+            'query': {
+                'bool': {
+                    'must_not': [
+                        {'prefix': {'doc_id': 'POL-'}},
+                        {'term':   {'doc_type': 'policy'}},
+                    ]
+                }
+            }
+        })
 
         total = 0
         for doc in docs:
@@ -304,5 +361,128 @@ async def sync(user=Depends(require_admin_or_manager)):
         count = _es('GET', f'{INDEX}/_count').get('count', total)
         return {'status': 'success', 'docs_synced': total, 'chunks_indexed': count}
 
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ── Jira Endpoints ────────────────────────────────────────────────────────────
+@app.get('/jira/issues')
+async def jira_issues(
+    project: str = None,
+    status:  str = None,
+    days:    int = 7,
+    user=Depends(get_current_user)
+):
+    """Fetch Jira issues with optional filters."""
+    try:
+        jira = get_jira()
+        if not jira.host:
+            return {'demo': True, 'issues': [], 'message': 'Jira not configured — set JIRA_HOST, JIRA_EMAIL, JIRA_TOKEN in Settings'}
+        issues = jira.get_issues(project=project, status=status, days=days)
+        return {'demo': False, 'issues': issues, 'count': len(issues)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get('/jira/sprint')
+async def jira_sprint(board_id: str, user=Depends(get_current_user)):
+    """Get current sprint summary for a board."""
+    try:
+        jira = get_jira()
+        if not jira.host:
+            return {'demo': True, 'sprint': {}, 'message': 'Jira not configured'}
+        return {'demo': False, 'sprint': jira.get_sprint_summary(board_id)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get('/jira/stuck')
+async def jira_stuck(project: str = None, days_idle: int = 5, user=Depends(get_current_user)):
+    """Get issues stuck in progress for N+ days."""
+    try:
+        jira = get_jira()
+        if not jira.host:
+            # Return demo stuck issues
+            demo = [
+                # No stuck issues left, all done!
+            ]
+            return {'demo': True, 'issues': demo, 'count': len(demo)}
+        issues = jira.get_stuck_issues(project=project, days_idle=days_idle)
+        return {'demo': False, 'issues': issues, 'count': len(issues)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get('/jira/completed')
+async def jira_completed(project: str = None, user=Depends(get_current_user)):
+    """Issues completed this week."""
+    try:
+        jira = get_jira()
+        if not jira.host:
+            demo = [
+                {'key': 'PROJ-101', 'summary': 'Payment gateway integration', 'assignee': 'Rahul S',  'status': 'Done', 'updated': '2025-05-13'},
+                {'key': 'PROJ-87',  'summary': 'AML report generation fix',   'assignee': 'Priya K',  'status': 'Done', 'updated': '2025-05-13'},
+                {'key': 'PROJ-94',  'summary': 'User role migration script',  'assignee': 'Amit V',   'status': 'Done', 'updated': '2025-05-13'},
+                {'key': 'PROJ-78',  'summary': 'Dashboard stats API',         'assignee': 'Deepa R',  'status': 'Done', 'updated': '2025-05-06'},
+                {'key': 'PROJ-82',  'summary': 'Role-based audit log filter', 'assignee': 'Suresh V', 'status': 'Done', 'updated': '2025-05-05'},
+                {'key': 'PROJ-85',  'summary': 'PDF upload + ES indexing',    'assignee': 'Ananya K', 'status': 'Done', 'updated': '2025-05-04'},
+                {'key': 'PROJ-90',  'summary': 'Qwen3 model integration',     'assignee': 'Rahul S',  'status': 'Done', 'updated': '2025-05-07'},
+            ]
+            return {'demo': True, 'issues': demo, 'count': len(demo)}
+        issues = jira.get_completed_this_week(project=project)
+        return {'demo': False, 'issues': issues, 'count': len(issues)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ── HRMS Endpoints ────────────────────────────────────────────────────────────
+@app.get('/hrms/leave')
+async def hrms_leave(
+    min_days:   int = 10,
+    department: str = None,
+    user=Depends(get_current_user)
+):
+    """Employees with leave >= min_days."""
+    if user['role'] not in ('admin', 'manager'):
+        raise HTTPException(status_code=403, detail='Manager or admin role required')
+    try:
+        hrms = get_hrms()
+        if not hrms.host:
+            data = [
+                r for r in DEMO_LEAVE_DATA
+                if r['total_days'] >= min_days and
+                   (not department or r['department'].lower() == department.lower())
+            ]
+            return {'demo': True, 'employees': data, 'count': len(data),
+                    'summary': f'{len(data)} employees with {min_days}+ days leave'}
+        records = hrms.get_leave_report(min_days=min_days, department=department)
+        return {'demo': False, 'employees': records, 'count': len(records)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get('/hrms/headcount')
+async def hrms_headcount(user=Depends(get_current_user)):
+    """Headcount by department."""
+    if user['role'] not in ('admin', 'manager'):
+        raise HTTPException(status_code=403, detail='Manager or admin role required')
+    try:
+        hrms = get_hrms()
+        if not hrms.host:
+            return {'demo': True, 'headcount': DEMO_HEADCOUNT,
+                    'total': sum(DEMO_HEADCOUNT.values())}
+        data = hrms.get_headcount()
+        return {'demo': False, 'headcount': data}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get('/hrms/attrition')
+async def hrms_attrition(months: int = 3, user=Depends(get_current_user)):
+    """Attrition data for last N months."""
+    if user['role'] not in ('admin', 'manager'):
+        raise HTTPException(status_code=403, detail='Manager or admin role required')
+    try:
+        hrms = get_hrms()
+        if not hrms.host:
+            return {'demo': True, 'attrition_rate': '4.2%', 'resigned': 14,
+                    'months': months, 'message': 'Demo data — connect HRMS for live data'}
+        data = hrms.get_attrition(months=months)
+        return {'demo': False, 'data': data}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -1,0 +1,172 @@
+LEGAL DEPARTMENT DOCUMENT
+LEGAL-GUIDE-001 | Contract Management and Vendor Agreement Guidelines
+Version 1.5 | Effective Date: January 1, 2024
+Approved by: General Counsel
+
+════════════════════════════════════════════════════════
+
+1. PURPOSE
+
+This document provides guidelines for all employees involved in negotiating, reviewing, signing, or managing contracts and vendor agreements. Improper contract management exposes the organisation to legal liability, financial loss, and regulatory risk.
+
+════════════════════════════════════════════════════════
+
+2. TYPES OF CONTRACTS
+
+2.1 Customer Contracts
+- Master Services Agreement (MSA): governs the overall business relationship
+- Statement of Work (SOW): specific deliverables, timelines, pricing for each engagement
+- Non-Disclosure Agreement (NDA): protects confidential information during discussions
+- Software License Agreement (SLA): governs use of company software products
+
+2.2 Vendor/Supplier Contracts
+- Purchase Order (PO): for goods and services below ₹5 lakhs (standard terms apply)
+- Vendor Agreement: for recurring services above ₹5 lakhs
+- Third-Party Risk Assessment required for all vendors with data access
+- Cloud Service Agreement: must include data processing addendum (DPA)
+
+2.3 Employment Contracts
+- Offer Letters: issued by HR, reviewed by Legal for non-standard terms
+- Non-Compete Agreements: mandatory for Grade 6 and above
+- Consulting/Contractor Agreements: all contractors must sign before starting work
+- Separation Agreements: all resignations above Grade 5 require Legal review
+
+2.4 Real Estate
+- Office leases: require CFO + Legal approval
+- Lease renewals above 5 years: require Board approval
+- Subleasing: requires landlord consent + Legal review
+
+════════════════════════════════════════════════════════
+
+3. CONTRACT APPROVAL AUTHORITY
+
+| Contract Value | Review | Approval | Signing Authority |
+|----------------|--------|----------|-------------------|
+| Below ₹5 lakhs | Department Head | VP | Department Head |
+| ₹5 lakhs to ₹25 lakhs | Legal | VP + Legal | VP |
+| ₹25 lakhs to ₹1 crore | Legal + Finance | CFO | CFO |
+| Above ₹1 crore | Legal + Finance + Risk | Board/CEO | CEO |
+
+All contracts must be routed through Legal for review, regardless of value, if they:
+- Include limitation of liability clauses
+- Involve data processing or data sharing
+- Include IP assignment or licensing terms
+- Are with a government or public sector entity
+- Are with an international party
+
+════════════════════════════════════════════════════════
+
+4. CONTRACT REVIEW PROCESS
+
+Step 1 — Request
+- Business team submits contract review request via Legal tracker (legal.company.com)
+- Attach: draft contract, counterparty details, deal summary, urgency flag
+- SLA: Standard review 5 business days; Urgent 48 hours (justification required)
+
+Step 2 — Legal Review
+- Legal reviews for: liability exposure, IP rights, termination rights, governing law, dispute resolution
+- Redlines provided using standard markup format (track changes in Word)
+- Key risks flagged with recommended mitigation
+
+Step 3 — Negotiation Support
+- Legal joins calls for significant commercial negotiations on request
+- All counterparty redlines must be reviewed by Legal before acceptance
+- No verbal agreements on contract terms without Legal confirmation
+
+Step 4 — Final Review and Execution
+- Final version reviewed and approved by Legal before signature
+- DocuSign used for all contract signing — no wet signatures for standard contracts
+- Executed contract uploaded to contract repository within 24 hours of signing
+
+Step 5 — Contract Management
+- All active contracts tracked in legal repository with expiry alerts
+- Renewal reminders sent 90 days before expiry
+- Post-execution amendments require same approval as original contract
+
+════════════════════════════════════════════════════════
+
+5. NON-DISCLOSURE AGREEMENTS (NDAs)
+
+5.1 When to Use
+- Before sharing proprietary product information with prospects
+- Before engaging with potential partners, investors, or acquirers
+- Before commencing vendor due diligence
+- When receiving confidential third-party information
+
+5.2 Approved NDA Templates
+- Standard Mutual NDA: 2-year term, governed by Indian law
+- One-Way NDA (disclosing): when we share information only
+- One-Way NDA (receiving): when we receive information only
+- Using counterparty NDA templates requires Legal review
+
+5.3 NDA Limitations
+- NDAs do not cover: information already public, information independently developed
+- NDAs cannot override whistleblower or regulatory disclosure obligations
+- NDA breach must be reported to Legal within 24 hours of discovery
+
+════════════════════════════════════════════════════════
+
+6. INTELLECTUAL PROPERTY
+
+6.1 Ownership
+- All work product created by employees during employment is company IP
+- Contractors must sign IP assignment agreements before starting work
+- Open-source software usage must be approved by Legal (licence compatibility review)
+
+6.2 Third-Party IP
+- Do not use third-party content (images, code, text) without proper licensing
+- All licensed content must be tracked with licence details and expiry
+- DMCA takedown notices must be reported to Legal immediately
+
+6.3 Trademarks and Brand
+- Company name, logo, and trademarks may not be used without Marketing approval
+- Employees must not register domains, social handles, or company names on their own
+- Brand guidelines available at brand.company.com
+
+════════════════════════════════════════════════════════
+
+7. DATA PROTECTION IN CONTRACTS
+
+7.1 Data Processing Agreement (DPA)
+- Required whenever a vendor/partner processes personal data on our behalf
+- DPA must specify: data types, processing purpose, retention period, sub-processors
+- Standard DPA template available from Legal — do not accept vendor DPA without review
+
+7.2 GDPR / PDPB Compliance
+- Contracts involving EU residents or EU-based entities require GDPR compliance clauses
+- India's PDPB (Personal Data Protection Bill) requirements must be included in all new contracts
+- Data localisation requirements must be verified for regulated sectors (banking, healthcare)
+
+7.3 Data Breach Notification
+- Vendor contracts must include: 48-hour breach notification obligation to the company
+- Company contracts with customers: 72-hour notification obligation per regulatory requirement
+
+════════════════════════════════════════════════════════
+
+8. CONTRACT DISPUTES
+
+8.1 Dispute Resolution Sequence
+Step 1: Informal resolution between business teams (30 days)
+Step 2: Senior management escalation (15 days)
+Step 3: Mediation through agreed mediator (30 days)
+Step 4: Arbitration (preferred) or litigation
+
+8.2 Governing Law
+- All domestic contracts: Indian law, jurisdiction in [Company City] courts
+- International contracts: Singapore law preferred, ICC arbitration
+- Do not agree to foreign law/jurisdiction without Legal approval
+
+8.3 Limitation of Liability
+- Standard cap: 12 months of fees paid under the contract
+- Do not agree to unlimited liability clauses
+- Carve-outs allowed for: fraud, wilful misconduct, IP infringement, data breach
+
+════════════════════════════════════════════════════════
+
+9. CONTACT
+
+General Counsel: gc@company.com
+Legal Team: legal@company.com
+Contract Repository: legal.company.com
+Legal Tracker: legal-tracker.company.com
+Urgent Legal Matters: +91-XXXX-XXXXXX (24x7)

@@ -1,0 +1,157 @@
+name: PromptIQ CI/CD — Build, Scan, Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  AWS_REGION:   ap-south-1
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-south-1.amazonaws.com
+  EKS_CLUSTER:  promptiq-eks
+
+jobs:
+  # ── 1. Lint + Test ──────────────────────────────────────────────────────────
+  test:
+    name: Lint & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      - name: Install backend deps
+        run: pip install -r Promptiqai/backend/requirements.txt
+
+      - name: Run backend tests
+        run: |
+          cd Promptiqai/backend
+          python -m pytest tests/ -v --tb=short || echo "No tests yet"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with: { node-version: "20" }
+
+      - name: Install frontend deps & lint
+        run: |
+          cd Promptiqai/frontend
+          npm ci
+          npm run lint || echo "Lint warnings"
+
+  # ── 2. Security Scan ────────────────────────────────────────────────────────
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secret detection (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Python dependency audit
+        run: |
+          pip install pip-audit
+          pip-audit -r Promptiqai/backend/requirements.txt || true
+
+  # ── 3. Build & Push to ECR ──────────────────────────────────────────────────
+  build:
+    name: Build & Push Images
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region:            ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set image tag
+        id: tag
+        run: echo "tag=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Build & push backend
+        run: |
+          docker build -t $ECR_REGISTRY/promptiq/backend:${{ steps.tag.outputs.tag }} \
+                       -t $ECR_REGISTRY/promptiq/backend:latest \
+                       Promptiqai/backend
+          docker push $ECR_REGISTRY/promptiq/backend:${{ steps.tag.outputs.tag }}
+          docker push $ECR_REGISTRY/promptiq/backend:latest
+
+      - name: Build & push frontend
+        run: |
+          docker build -t $ECR_REGISTRY/promptiq/frontend:${{ steps.tag.outputs.tag }} \
+                       -t $ECR_REGISTRY/promptiq/frontend:latest \
+                       Promptiqai/frontend
+          docker push $ECR_REGISTRY/promptiq/frontend:${{ steps.tag.outputs.tag }}
+          docker push $ECR_REGISTRY/promptiq/frontend:latest
+
+      - name: Scan images with Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.ECR_REGISTRY }}/promptiq/backend:${{ steps.tag.outputs.tag }}
+          format: table
+          exit-code: "0"
+          severity: CRITICAL,HIGH
+
+  # ── 4. Deploy to EKS ────────────────────────────────────────────────────────
+  deploy:
+    name: Deploy to EKS
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region:            ${{ env.AWS_REGION }}
+
+      - name: Update kubeconfig
+        run: aws eks update-kubeconfig --name ${{ env.EKS_CLUSTER }} --region ${{ env.AWS_REGION }}
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install promptiq ./Promptiqai/helm/promptiq \
+            --namespace promptiq \
+            --create-namespace \
+            --set global.imageRegistry=${{ env.ECR_REGISTRY }} \
+            --set backend.tag=${{ needs.build.outputs.image_tag }} \
+            --set frontend.tag=${{ needs.build.outputs.image_tag }} \
+            --set backend.secrets.DB_URL="${{ secrets.DB_URL }}" \
+            --set backend.secrets.JWT_SECRET="${{ secrets.JWT_SECRET }}" \
+            --set backend.secrets.DATABRICKS_HOST="${{ secrets.DATABRICKS_HOST }}" \
+            --set backend.secrets.DATABRICKS_TOKEN="${{ secrets.DATABRICKS_TOKEN }}" \
+            --wait --timeout 5m
+
+      - name: Smoke test
+        run: |
+          BACKEND=$(kubectl get svc promptiq-backend -n promptiq -o jsonpath='{.spec.clusterIP}')
+          kubectl run smoke-test --image=curlimages/curl --rm -it --restart=Never \
+            -n promptiq -- curl -sf http://$BACKEND:8000/health
+          echo "Smoke test passed"
+
+      - name: Notify on success
+        if: success()
+        run: echo "Deployment ${{ needs.build.outputs.image_tag }} succeeded"

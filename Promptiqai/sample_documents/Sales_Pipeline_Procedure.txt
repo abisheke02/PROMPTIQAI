@@ -1,0 +1,197 @@
+SALES OPERATIONS DOCUMENT
+SALES-PROC-003 | Sales Pipeline Management and Deal Review Procedure
+Version 1.8 | Effective Date: January 1, 2024
+Approved by: VP Sales
+
+════════════════════════════════════════════════════════
+
+1. PURPOSE
+
+This document defines the standard procedure for managing the sales pipeline, reviewing deal stages, escalating stuck deals, and forecasting revenue. All sales executives, account managers, and sales managers must follow this procedure.
+
+════════════════════════════════════════════════════════
+
+2. SALES PIPELINE STAGES
+
+Stage 1 — PROSPECTING (0% probability)
+- Lead identified from inbound, outbound, referral, or marketing campaign
+- Initial qualification done: budget, authority, need, timeline (BANT)
+- Lead entered into CRM within 24 hours of identification
+- Target: qualify or disqualify within 5 business days
+
+Stage 2 — QUALIFIED LEAD (20% probability)
+- Lead has confirmed budget range and decision-making authority
+- Discovery call completed and documented in CRM
+- Pain points and business requirements captured
+- Next step agreed: demo, proposal, or trial
+- Target: move to next stage within 10 business days
+
+Stage 3 — DEMO / PRESENTATION (40% probability)
+- Product demonstration conducted and recorded
+- Stakeholder map updated — all influencers and blockers identified
+- Custom use case presented based on client industry
+- Follow-up questions answered within 24 hours
+- Target: proposal sent within 5 business days of demo
+
+Stage 4 — PROPOSAL SENT (60% probability)
+- Formal proposal sent with pricing, scope, timeline
+- Proposal must be reviewed by Sales Manager before sending
+- Deals above ₹50 lakhs require VP Sales approval on proposal
+- Follow-up call scheduled within 3 business days of sending proposal
+- Target: receive feedback within 15 business days
+
+Stage 5 — NEGOTIATION (80% probability)
+- Client has responded with counter-proposal, objections, or pricing requests
+- Discount authority: Sales Executive up to 5%, Manager up to 10%, VP Sales up to 20%
+- All negotiation terms must be documented in CRM
+- Legal review required for contracts above ₹1 crore
+- Target: resolve negotiation within 10 business days
+
+Stage 6 — CONTRACT / LEGAL REVIEW (90% probability)
+- Contract sent to client for review
+- Legal team must review all contracts above ₹25 lakhs
+- Standard contract template must be used; deviations require Legal sign-off
+- Infosec review required if client requests data processing agreement (DPA)
+- Target: contract signed within 20 business days
+
+Stage 7 — CLOSED WON (100% probability)
+- Contract signed by both parties
+- PO received and logged
+- Implementation team notified within 24 hours
+- Account handed over to Customer Success within 1 week
+- Commission calculation submitted to Finance within 5 business days
+
+Stage 8 — CLOSED LOST (0% probability)
+- Deal lost to competitor, budget freeze, or no decision
+- Loss reason must be documented in CRM (mandatory)
+- Post-mortem conducted for deals above ₹25 lakhs
+- Re-engage timeline noted (if applicable)
+
+════════════════════════════════════════════════════════
+
+3. STUCK DEAL DEFINITION AND ESCALATION
+
+A deal is considered STUCK when it has not progressed to the next stage within:
+- Stage 1–2: 7 business days without activity
+- Stage 3–4: 10 business days without client response
+- Stage 5–6: 15 business days without movement
+- Any stage: 30 calendar days with no CRM activity logged
+
+Escalation Procedure for Stuck Deals:
+Step 1: Sales Executive attempts 3 touchpoints (email, phone, LinkedIn) over 5 days
+Step 2: If no response, Sales Manager joins outreach within 3 days
+Step 3: If still stuck, VP Sales reviews and may reassign or deprioritize the deal
+Step 4: Deals stuck for more than 60 days are moved to "Nurture" pipeline
+
+Risk Flags for Stuck Deals:
+- Deal is in Q4 but no movement since Q3
+- Champion contact has left the company
+- Competitor has been shortlisted
+- Client is undergoing restructuring or M&A
+- Budget cycle has passed without approval
+
+════════════════════════════════════════════════════════
+
+4. DEAL REVIEW MEETINGS
+
+4.1 Weekly Pipeline Review (Every Monday, 10 AM)
+Attendees: All sales executives + Sales Manager
+- Review all deals in Stage 3 and above
+- Identify stuck deals and agree on action plans
+- Update deal values and close date forecasts
+- Duration: 60 minutes maximum
+
+4.2 Monthly Forecast Review (First Monday of every month)
+Attendees: Sales team + VP Sales + Finance
+- Review forecast for current quarter and next quarter
+- Commit, Best Case, and Upside numbers reviewed
+- Deals in final stages verified for accuracy
+- Revenue at risk flagged for management
+
+4.3 Quarterly Business Review (QBR — End of each quarter)
+Attendees: Full sales leadership + CEO/COO
+- Full pipeline health report presented
+- Win/loss analysis for the quarter
+- Competitive landscape update
+- Territory and quota adjustments for next quarter
+
+════════════════════════════════════════════════════════
+
+5. CRM HYGIENE REQUIREMENTS
+
+All sales team members must maintain CRM data quality:
+
+Daily (before 6 PM):
+- Log all client interactions (calls, emails, meetings) in CRM
+- Update next steps and follow-up dates
+- Ensure no deal has a past-due follow-up date
+
+Weekly:
+- Verify all deal values are accurate
+- Update probability and expected close date
+- Remove dead leads (no response in 90 days)
+
+Monthly:
+- Full CRM audit by Sales Operations
+- Deals with no activity in 30 days flagged for manager review
+- Duplicate contacts merged
+
+════════════════════════════════════════════════════════
+
+6. PRICING AND DISCOUNT POLICY
+
+Standard Pricing:
+- Enterprise License: ₹5 lakhs to ₹50 lakhs per year (depending on users and modules)
+- Professional Services: ₹15,000 to ₹25,000 per day
+- Annual Maintenance Contract (AMC): 18% of license value per year
+
+Discount Authority Matrix:
+| Discount Range | Approval Required |
+|----------------|-------------------|
+| 0–5%           | Sales Executive   |
+| 6–10%          | Sales Manager     |
+| 11–20%         | VP Sales          |
+| 21–30%         | CEO approval      |
+| Above 30%      | Board approval    |
+
+Non-negotiable items:
+- AMC cannot be discounted below 15% of license value
+- Professional services daily rate cannot go below ₹10,000
+- Free pilots/POCs beyond 30 days require VP Sales approval
+
+════════════════════════════════════════════════════════
+
+7. COMMISSION STRUCTURE
+
+- New business: 8% of first-year contract value
+- Renewal: 3% of renewal contract value
+- Upsell/cross-sell: 5% of incremental value
+- Deals closed above 110% of quarterly quota: accelerator of 1.5x applied
+- Commission paid within 30 days of payment receipt from client
+
+At-Risk Provisions:
+- If deal is cancelled within 6 months, 50% of commission is clawed back
+- If payment not received within 90 days of invoice, commission is held pending resolution
+
+════════════════════════════════════════════════════════
+
+8. KEY PERFORMANCE INDICATORS
+
+| KPI | Target |
+|-----|--------|
+| Pipeline coverage ratio | 3x quarterly quota |
+| Win rate | Greater than 25% |
+| Average deal cycle | Less than 90 days |
+| CRM data completeness | Greater than 95% |
+| Deals reviewed per week | 100% of Stage 3+ deals |
+| Stuck deals (>30 days idle) | Less than 10% of pipeline |
+
+════════════════════════════════════════════════════════
+
+9. CONTACTS
+
+Sales Operations: salesops@company.com
+CRM Support: crm-support@company.com
+Legal (contract review): legal@company.com
+Finance (commission): finance@company.com
+VP Sales: vpsales@company.com

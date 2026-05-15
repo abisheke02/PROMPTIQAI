@@ -1,0 +1,59 @@
+global:
+  imageRegistry: ""   # Set to your ECR URL e.g. 123456789.dkr.ecr.ap-south-1.amazonaws.com
+  imagePullSecrets: []
+
+backend:
+  image: promptiq/backend
+  tag: latest
+  replicas: 2
+  resources:
+    requests: { cpu: "500m", memory: "1Gi" }
+    limits:   { cpu: "2",    memory: "4Gi" }
+  env:
+    OLLAMA_MODEL: qwen3
+    JWT_EXPIRE_HOURS: "8"
+  secrets:
+    DB_URL: ""          # Set via --set or sealed-secrets
+    JWT_SECRET: ""
+    DATABRICKS_HOST: ""
+    DATABRICKS_TOKEN: ""
+
+frontend:
+  image: promptiq/frontend
+  tag: latest
+  replicas: 2
+  resources:
+    requests: { cpu: "100m", memory: "128Mi" }
+    limits:   { cpu: "500m", memory: "512Mi" }
+
+ollama:
+  image: ollama/ollama
+  tag: latest
+  replicas: 1
+  models: ["qwen3", "nomic-embed-text"]
+  resources:
+    requests: { cpu: "2", memory: "8Gi" }
+    limits:   { cpu: "4", memory: "16Gi" }
+  nodeSelector:
+    role: gpu
+
+elasticsearch:
+  replicas: 1
+  javaOpts: "-Xms1g -Xmx1g"
+  resources:
+    requests: { cpu: "1", memory: "2Gi" }
+    limits:   { cpu: "2", memory: "4Gi" }
+  persistence:
+    size: 50Gi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: promptiq.yourdomain.com
+  tls: true
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70

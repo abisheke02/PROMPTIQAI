@@ -1,0 +1,127 @@
+HUMAN RESOURCES POLICY DOCUMENT
+HR-POL-001 | Leave Management Policy
+Version 2.4 | Effective Date: January 1, 2024
+Approved by: Chief Human Resources Officer
+
+════════════════════════════════════════════════════════
+
+1. PURPOSE AND SCOPE
+
+This policy governs the leave entitlements, application procedures, and approval processes for all full-time, part-time, and contractual employees of the organisation. It applies across all departments and grades.
+
+════════════════════════════════════════════════════════
+
+2. TYPES OF LEAVE
+
+2.1 Annual Leave (Earned Leave)
+- All confirmed employees are entitled to 21 working days of earned leave per calendar year.
+- Leave accrues at 1.75 days per month from the date of joining.
+- Maximum carry-forward limit: 30 days per year. Anything beyond 30 days lapses.
+- Encashment of unused earned leave is allowed up to 10 days per year, subject to manager approval.
+- Employees must apply at least 5 working days in advance for leave exceeding 3 days.
+
+2.2 Sick Leave
+- All employees are entitled to 12 days of sick leave per calendar year.
+- Sick leave does not carry forward to the next year.
+- For illness exceeding 3 consecutive days, a medical certificate from a registered practitioner is mandatory.
+- Sick leave taken immediately before or after a public holiday requires prior HR approval.
+
+2.3 Casual Leave
+- 6 days of casual leave per calendar year.
+- Cannot be combined with earned leave or sick leave.
+- Maximum 3 consecutive casual leave days allowed.
+- Not encashable and does not carry forward.
+
+2.4 Maternity Leave
+- Female employees are entitled to 26 weeks (182 days) of paid maternity leave as per the Maternity Benefit Act, 2017.
+- Applicable for the first two children. For third child onwards, 12 weeks maternity leave is granted.
+- Adoption leave: 12 weeks for mothers adopting a child below 3 months of age.
+- Commissioning mothers are entitled to 12 weeks of maternity leave.
+
+2.5 Paternity Leave
+- Male employees are entitled to 10 working days of paid paternity leave.
+- Must be availed within 3 months of the child's birth or adoption.
+- Non-transferable and non-encashable.
+
+2.6 Bereavement Leave
+- 5 days of paid bereavement leave on the death of an immediate family member (spouse, child, parent, sibling).
+- 3 days for grandparents, in-laws, or close relatives.
+- Must be applied within 48 hours of the event.
+
+2.7 Marriage Leave
+- 5 days of paid marriage leave for the employee's own marriage.
+- Must be availed within 6 months of the marriage date.
+- Applicable only once during employment.
+
+2.8 Study Leave / Exam Leave
+- Up to 10 days per year for employees pursuing approved professional certifications.
+- Requires prior approval from department head and HR.
+- Only for courses relevant to current job role.
+
+════════════════════════════════════════════════════════
+
+3. LEAVE APPLICATION PROCEDURE
+
+Step 1: Employee submits leave application via HRMS portal at least 2 working days before (for short leaves) or 7 working days before (for leaves exceeding 5 days).
+
+Step 2: Immediate manager reviews and approves/rejects within 2 working days.
+
+Step 3: HR receives automatic notification and updates leave records.
+
+Step 4: In case of emergency leave (sick/bereavement), employee must inform manager via phone/email within the same working day and submit formal application within 2 days of return.
+
+Step 5: Leave without prior approval and without emergency communication will be treated as Loss of Pay (LOP).
+
+════════════════════════════════════════════════════════
+
+4. LEAVE APPROVAL AUTHORITY
+
+| Leave Type       | Up to 3 days         | 4-7 days                 | Above 7 days           |
+|------------------|----------------------|--------------------------|------------------------|
+| Earned Leave     | Line Manager         | Department Head          | HR + Department Head   |
+| Sick Leave       | Line Manager         | HR Notification          | Medical Certificate    |
+| Casual Leave     | Line Manager         | Department Head          | Not Applicable         |
+| Maternity/Paternity | HR Department     | HR Department            | HR Department          |
+
+════════════════════════════════════════════════════════
+
+5. LEAVE WITHOUT PAY (LOP)
+
+- When all leave balances are exhausted, additional leave will be treated as Loss of Pay.
+- LOP is deducted from monthly salary: Daily Rate = Monthly CTC / 26 working days.
+- Employees with more than 10 days LOP in a month may face performance review.
+- Continuous LOP for more than 30 days without approval may lead to termination.
+
+════════════════════════════════════════════════════════
+
+6. EXTENDED LEAVE POLICY
+
+- Employees on extended leave (more than 10 days) must submit a mid-leave check-in with HR.
+- Employees on leave for more than 30 days require a medical fitness certificate before returning.
+- Employees on leave for more than 60 days will have their projects reassigned.
+- Extended medical leave beyond 180 days may trigger long-term disability assessment.
+
+════════════════════════════════════════════════════════
+
+7. PUBLIC HOLIDAYS
+
+- The organisation observes 12 mandatory public holidays and 4 optional/restricted holidays per year.
+- The list of holidays is published by HR at the start of each year.
+- Working on a public holiday entitles the employee to a compensatory off within 30 days.
+
+════════════════════════════════════════════════════════
+
+8. COMPLIANCE AND VIOLATIONS
+
+- Misrepresentation of leave (e.g., marking sick leave when not ill) is a disciplinary offence.
+- Employees found on social media during reported sick leave may face disciplinary action.
+- Repeated uninformed absences (3 or more in a quarter) will result in a formal warning.
+- Habitual absenteeism (more than 15% absence in a year) may result in termination.
+
+════════════════════════════════════════════════════════
+
+9. CONTACT
+
+For leave-related queries: hr@company.com
+HRMS Portal: hrms.company.com
+HR Helpline: +91-XXXX-XXXXXX (9 AM to 6 PM, Monday to Friday)

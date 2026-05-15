@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { ChatProvider } from './context/ChatContext'
 import Login     from './pages/Login'
 import Chat      from './pages/Chat'
 import History   from './pages/History'
@@ -7,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import Upload    from './pages/Upload'
 import Users     from './pages/Users'
 import Settings  from './pages/Settings'
+import Insights  from './pages/Insights'
 
 function ProtectedRoute({ children, roles }) {
   const token = localStorage.getItem('token')
@@ -24,15 +26,18 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path='/'          element={<Login />} />
-        <Route path='/dashboard' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path='/chat'      element={<ProtectedRoute><Chat /></ProtectedRoute>} />
-        <Route path='/history'   element={<ProtectedRoute><History /></ProtectedRoute>} />
-        <Route path='/upload'    element={<ProtectedRoute roles={['manager','admin']}><Upload /></ProtectedRoute>} />
-        <Route path='/users'     element={<ProtectedRoute roles={['admin']}><Users /></ProtectedRoute>} />
-        <Route path='/settings'  element={<ProtectedRoute roles={['admin']}><Settings /></ProtectedRoute>} />
-      </Routes>
+      <ChatProvider>
+        <Routes>
+          <Route path='/'          element={<Login />} />
+          <Route path='/dashboard' element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path='/chat'      element={<ProtectedRoute><Chat /></ProtectedRoute>} />
+          <Route path='/history'   element={<ProtectedRoute><History /></ProtectedRoute>} />
+          <Route path='/insights'  element={<ProtectedRoute roles={['manager','admin']}><Insights /></ProtectedRoute>} />
+          <Route path='/upload'    element={<ProtectedRoute roles={['manager','admin']}><Upload /></ProtectedRoute>} />
+          <Route path='/users'     element={<ProtectedRoute roles={['admin']}><Users /></ProtectedRoute>} />
+          <Route path='/settings'  element={<ProtectedRoute roles={['admin']}><Settings /></ProtectedRoute>} />
+        </Routes>
+      </ChatProvider>
     </BrowserRouter>
   )
 }

@@ -1,0 +1,177 @@
+OPERATIONS DOCUMENT
+OPS-SOP-005 | Customer Onboarding and Implementation Standard Operating Procedure
+Version 3.0 | Effective Date: January 1, 2024
+Approved by: VP Operations
+
+════════════════════════════════════════════════════════
+
+1. PURPOSE
+
+This SOP defines the end-to-end process for onboarding new enterprise customers from contract signing to go-live. It ensures consistent, high-quality delivery and minimises implementation delays.
+
+════════════════════════════════════════════════════════
+
+2. ONBOARDING PHASES
+
+PHASE 1 — KICKOFF (Days 1–5)
+Day 1: Contract Signed
+- Sales hands off to Customer Success Manager (CSM) within 24 hours
+- Welcome email sent to client with CSM introduction and next steps
+- Project code created in ERP; SOW milestones loaded
+
+Day 2–3: Internal Kickoff
+- CSM conducts internal kickoff with: Implementation Lead, Solutions Architect, Support Lead
+- Review SOW, technical requirements, customisation scope, and integration needs
+- Resource allocation confirmed and onboarding timeline created
+
+Day 4–5: External Kickoff Call
+- 90-minute kickoff call with client: CEO/CTO/Project Sponsor + client project team
+- Agenda: introductions, project overview, timeline walkthrough, RACI matrix review
+- Kickoff deck sent 24 hours before the call
+- Meeting minutes distributed within 4 hours of call
+
+PHASE 2 — DISCOVERY (Days 6–20)
+- Technical discovery session: current systems, data sources, integration requirements
+- Business process review: existing workflows, pain points, desired outcomes
+- Data assessment: data quality, volume, format, migration requirements
+- Customisation requirements documented and signed off by client
+
+Deliverables:
+- Technical Architecture Document (TAD)
+- Business Requirements Document (BRD)
+- Data Migration Plan
+- Integration Specification Document
+
+PHASE 3 — CONFIGURATION (Days 21–45)
+- Sandbox environment provisioned within 2 business days of discovery sign-off
+- System configured based on BRD:
+  - User roles and permissions setup
+  - Workflow configuration
+  - Integration connectors setup and tested
+  - Custom fields and reports created
+  - SSO/LDAP integration (if applicable)
+- Internal UAT (User Acceptance Testing) completed by implementation team
+- Bug fixes completed: P1 within 24 hours, P2 within 48 hours, P3 within 5 days
+
+PHASE 4 — DATA MIGRATION (Days 30–50)
+- Migration template provided to client on Day 30
+- Client data submission deadline: Day 40
+- Data validation and cleansing: Day 41–45
+- Test migration run on sandbox: Day 46–48
+- Sign-off on migrated data by client: Day 49
+- Production migration: Day 50 (or as agreed)
+
+Migration Data Requirements:
+- User master data (name, email, role, department)
+- Historical transaction data (last 2 years minimum, last 5 years recommended)
+- Master data (products, accounts, configurations)
+- Document attachments (PDFs, images — size limit 500MB total)
+
+PHASE 5 — TRAINING (Days 46–55)
+- Training plan created based on user roles identified in discovery
+- Training sessions conducted:
+  - Admin training: 4 hours (system configuration, user management)
+  - Manager training: 3 hours (reporting, approvals, dashboards)
+  - End-user training: 2 hours per role (task-specific)
+- Training recordings shared within 24 hours
+- Training assessment: minimum 70% score required to certify users
+- Train-the-Trainer sessions offered for clients with 50+ users
+
+PHASE 6 — UAT (Days 51–60)
+- UAT environment provided with production-like data
+- Client UAT checklist shared: minimum 50 test scenarios
+- UAT duration: 10 business days
+- Bug reporting: client logs bugs in shared tracker
+- P1 bugs (showstoppers): go-live blocked until resolved
+- P2 bugs (workaround available): go-live proceeds, fix within 5 days
+- P3 bugs (minor): scheduled for next release
+- UAT sign-off: formal sign-off document signed by client Project Sponsor
+
+PHASE 7 — GO-LIVE (Day 61–75)
+- Go-live readiness checklist completed (30-point checklist)
+- Go-live call: 30-minute sync with client and all teams on go-live day
+- Hypercare period: 10 business days post go-live
+- During hypercare: dedicated implementation resource available 9 AM – 7 PM
+- Response SLA during hypercare: P1 15 minutes, P2 1 hour, P3 4 hours
+- Post hypercare: standard support SLAs apply
+
+════════════════════════════════════════════════════════
+
+3. ESCALATION MATRIX
+
+| Issue | Level 1 | Level 2 | Level 3 |
+|-------|---------|---------|---------|
+| Scope change request | CSM | Delivery Manager | VP Operations + Sales |
+| Timeline delay (>5 days) | CSM | Delivery Manager | VP Operations |
+| Technical blocker | Implementation Lead | Solutions Architect | CTO |
+| Client escalation | CSM | Customer Success Director | CEO (if needed) |
+| Data breach / security issue | Implementation Lead + CISO | VP Operations | CEO + Legal |
+
+████ ESCALATION RULE: Any escalation not resolved within 48 hours must be reported to VP Operations. ████
+
+════════════════════════════════════════════════════════
+
+4. CHANGE REQUEST PROCEDURE
+
+Definition: Any change to agreed scope, timeline, or deliverables constitutes a Change Request (CR).
+
+Steps:
+1. Client or internal team identifies scope change
+2. CSM documents CR using standard CR form
+3. Solutions Architect estimates effort and impact within 3 business days
+4. Commercial impact assessed by Sales
+5. CR presented to client with revised timeline and pricing
+6. Client approves CR in writing before work begins
+7. SOW amended and countersigned by both parties
+
+CR Limits Without Commercial Impact:
+- Minor configuration changes (less than 2 hours): no commercial impact, manager approval
+- Report modifications (existing data, new layout): no commercial impact, CSM approval
+- Additional user accounts within licensed limit: no commercial impact
+
+════════════════════════════════════════════════════════
+
+5. IMPLEMENTATION KPIs
+
+| Metric | Target |
+|--------|--------|
+| Kickoff call scheduled (from contract sign) | Within 5 business days |
+| Time to sandbox provisioning | Within 3 business days of discovery sign-off |
+| UAT start (from contract sign) | Within 55 days |
+| Go-live (from contract sign) | Within 75 days |
+| Training completion rate | Greater than 90% of target users |
+| UAT pass rate (first attempt) | Greater than 85% |
+| Customer satisfaction score (post go-live) | Greater than 4.2 out of 5 |
+| Hypercare P1 resolution time | Less than 15 minutes |
+
+════════════════════════════════════════════════════════
+
+6. POST GO-LIVE SUPPORT TRANSITION
+
+30 days after go-live:
+- CSM conducts 30-day health check call
+- Open issues reviewed and prioritised
+- Account transitions from Implementation to Support
+- Support portal access confirmed for all users
+
+60 days after go-live:
+- 60-day success review: KPIs vs targets
+- Feature adoption report shared with client
+- Expansion opportunities discussed with Sales
+- Customer reference programme offered (if NPS > 8)
+
+90 days after go-live:
+- Formal project closure: closure certificate signed by client
+- Lessons learned documented for internal review
+- Final handover to Customer Success for ongoing engagement
+- Commission trigger for CSM performance bonus
+
+════════════════════════════════════════════════════════
+
+7. CONTACTS
+
+VP Operations: vpops@company.com
+Customer Success: cs@company.com
+Implementation Team: implementation@company.com
+Technical Support: support@company.com | +91-XXXX-XXXXXX
+Project Tracker: pm.company.com

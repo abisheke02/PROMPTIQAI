@@ -1,0 +1,9 @@
+output "eks_cluster_name"     { value = module.eks.cluster_name }
+output "eks_cluster_endpoint"  { value = module.eks.cluster_endpoint }
+output "ecr_backend_url"       { value = aws_ecr_repository.backend.repository_url }
+output "ecr_frontend_url"      { value = aws_ecr_repository.frontend.repository_url }
+output "ecr_llm_engine_url"    { value = aws_ecr_repository.llm_engine.repository_url }
+output "rds_endpoint"          { value = aws_db_instance.postgres.endpoint }
+output "s3_documents_bucket"   { value = aws_s3_bucket.documents.bucket }
+output "kms_key_id"            { value = aws_kms_key.main.key_id }
+output "vpc_id"                { value = module.vpc.vpc_id }

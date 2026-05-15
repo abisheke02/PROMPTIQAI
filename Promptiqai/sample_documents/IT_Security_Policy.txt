@@ -1,0 +1,173 @@
+INFORMATION TECHNOLOGY POLICY DOCUMENT
+IT-POL-007 | Information Security and Acceptable Use Policy
+Version 3.1 | Effective Date: April 1, 2024
+Approved by: Chief Information Security Officer (CISO)
+
+════════════════════════════════════════════════════════
+
+1. PURPOSE
+
+This policy establishes rules and guidelines for the secure use of organisational information technology resources, including hardware, software, networks, data, and cloud services. All employees, contractors, and third-party vendors with access to organisational systems must comply.
+
+════════════════════════════════════════════════════════
+
+2. PASSWORD MANAGEMENT
+
+2.1 Password Requirements
+- Minimum length: 12 characters
+- Must include: uppercase letter, lowercase letter, number, and special character
+- Cannot contain: username, email address, or common dictionary words
+- Password history: last 10 passwords cannot be reused
+
+2.2 Password Change Schedule
+- Employee passwords must be changed every 90 days
+- Admin and privileged account passwords must be changed every 30 days
+- System service account passwords must be changed every 60 days
+- Immediate password change required after: security incident, suspected compromise, employee role change
+
+2.3 Multi-Factor Authentication (MFA)
+- MFA is mandatory for: all email access, VPN connections, cloud services, financial systems, HR systems
+- Approved MFA methods: authenticator app (Google Authenticator, Microsoft Authenticator), hardware token
+- SMS-based OTP is not approved for privileged access
+
+════════════════════════════════════════════════════════
+
+3. DEVICE AND ENDPOINT SECURITY
+
+3.1 Approved Devices
+- Only IT-approved and managed devices may access organisational systems
+- Personal devices (BYOD) require MDM enrollment and IT security approval before access
+- USB storage devices are prohibited unless encrypted and IT-approved
+- Laptops must have full disk encryption enabled (BitLocker for Windows, FileVault for Mac)
+
+3.2 Screen Lock Policy
+- Workstations must auto-lock after 5 minutes of inactivity
+- Employees must lock their screen when leaving their desk (Windows+L or Ctrl+Cmd+Q)
+- Unattended unlocked workstations in secure zones will result in a formal warning
+
+3.3 Software Installation
+- Only IT-approved software may be installed on company devices
+- Software requests must be submitted via IT helpdesk with business justification
+- Unapproved software installation is a disciplinary offence
+- All software must be licensed; pirated software is strictly prohibited
+
+════════════════════════════════════════════════════════
+
+4. EMAIL AND COMMUNICATION SECURITY
+
+4.1 Acceptable Email Use
+- Company email is for business purposes. Limited personal use is permitted.
+- Bulk emails to external addresses require prior approval from marketing/compliance
+- Company email must not be used for illegal activities, harassment, or distributing offensive content
+
+4.2 Phishing and Social Engineering
+- Employees must not click links or download attachments from unknown senders
+- All suspected phishing emails must be reported to security@company.com within 1 hour
+- Employees who click on phishing simulation emails will be required to complete mandatory retraining
+- Never share passwords over email, phone, or chat — IT will never ask for your password
+
+4.3 Email Encryption
+- Emails containing PII, financial data, or confidential information must be encrypted
+- Use the [Encrypt] button in Outlook for sensitive communications
+- Sending unencrypted PII externally is a policy violation and may trigger regulatory reporting
+
+════════════════════════════════════════════════════════
+
+5. DATA CLASSIFICATION AND HANDLING
+
+5.1 Data Classification Levels
+- PUBLIC: Information approved for public release (press releases, marketing materials)
+- INTERNAL: General business information for employee use only
+- CONFIDENTIAL: Sensitive business data (financial reports, client data, HR records)
+- RESTRICTED: Highest sensitivity (passwords, encryption keys, regulatory filings)
+
+5.2 Handling Rules by Classification
+- PUBLIC: No special handling required
+- INTERNAL: Do not share externally without approval
+- CONFIDENTIAL: Encrypt at rest and in transit; need-to-know access only
+- RESTRICTED: Encryption mandatory; access logged and audited; no cloud storage without CISO approval
+
+5.3 Data Retention
+- Customer data: retain for 7 years post relationship end
+- Employee records: retain for 7 years post employment end
+- Financial records: retain for 10 years per regulatory requirement
+- Audit logs: retain for 5 years minimum
+
+════════════════════════════════════════════════════════
+
+6. NETWORK AND INTERNET SECURITY
+
+6.1 Internet Use
+- Internet access is provided for business purposes; personal use is monitored
+- The following categories are blocked: gambling, adult content, hacking tools, peer-to-peer (P2P)
+- Streaming services (Netflix, YouTube) are restricted during business hours
+- All internet traffic is logged and monitored
+
+6.2 VPN Policy
+- VPN is mandatory when accessing company systems from outside the office network
+- Split tunnelling is disabled — all traffic routes through company VPN
+- VPN credentials must not be shared
+- Connecting to unsecured public WiFi without VPN is prohibited
+
+6.3 Network Segmentation
+- The corporate network is segmented: user network, server network, guest network, IoT network
+- Users must not attempt to access restricted network segments
+- Guest WiFi must be used for personal devices and visitor access only
+
+════════════════════════════════════════════════════════
+
+7. CLOUD AND AI SERVICE USE
+
+7.1 Approved Cloud Services
+- Only IT-approved cloud services may be used for company data
+- Approved services list: Microsoft 365, SharePoint, approved CRM, HRMS portal
+- Unapproved services (personal Dropbox, WeTransfer, etc.) must not be used for company data
+
+7.2 AI Tool Policy
+- Public AI tools (ChatGPT, Gemini, Copilot) must NOT be used for company confidential data
+- All AI-assisted work must use only approved internal AI tools (PromptIQ)
+- Inputting customer names, account numbers, financial data, or internal strategy into public AI is a policy violation
+- Violation of AI policy will trigger immediate escalation to CISO and may result in termination
+
+════════════════════════════════════════════════════════
+
+8. INCIDENT REPORTING
+
+8.1 What to Report Immediately
+- Suspected malware or virus infection
+- Lost or stolen company device
+- Suspected phishing or social engineering attempt
+- Unauthorised access to company systems
+- Data breach or accidental data disclosure
+
+8.2 How to Report
+- Email: security@company.com
+- Phone: IT Security Hotline +91-XXXX-XXXXXX (24x7)
+- ITSM Portal: itsm.company.com → raise a Security Incident ticket
+- For physical security incidents: call building security on extension 100
+
+8.3 Response SLAs
+- P1 (Critical — active breach): Response within 15 minutes, escalation to CISO within 30 minutes
+- P2 (High — suspected breach): Response within 1 hour
+- P3 (Medium — phishing/malware): Response within 4 hours
+- P4 (Low — policy violation): Response within 1 business day
+
+════════════════════════════════════════════════════════
+
+9. VIOLATIONS AND CONSEQUENCES
+
+| Severity | Examples | Consequence |
+|----------|----------|-------------|
+| Minor    | Leaving screen unlocked, personal USB use | Written warning |
+| Moderate | Installing unapproved software, sharing password | Final warning + mandatory training |
+| Major    | Data breach due to negligence, AI policy violation | Termination + possible legal action |
+| Critical | Intentional data theft, hacking attempt | Immediate termination + law enforcement |
+
+════════════════════════════════════════════════════════
+
+10. CONTACT
+
+IT Security Team: security@company.com
+IT Helpdesk: helpdesk@company.com | Extension 200
+ITSM Portal: itsm.company.com
+Emergency (after hours): +91-XXXX-XXXXXX

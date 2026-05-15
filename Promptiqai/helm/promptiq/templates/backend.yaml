@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: promptiq-backend
+  labels: { app: promptiq-backend }
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels: { app: promptiq-backend }
+  template:
+    metadata:
+      labels: { app: promptiq-backend }
+    spec:
+      containers:
+      - name: backend
+        image: "{{ .Values.global.imageRegistry }}/{{ .Values.backend.image }}:{{ .Values.backend.tag }}"
+        ports: [{ containerPort: 8000 }]
+        resources: {{ toYaml .Values.backend.resources | nindent 10 }}
+        env:
+        - { name: OLLAMA_URL,   value: "http://promptiq-ollama:11434" }
+        - { name: ELASTIC_URL,  value: "http://promptiq-elasticsearch:9200" }
+        - { name: OLLAMA_MODEL, value: {{ .Values.backend.env.OLLAMA_MODEL }} }
+        envFrom:
+        - secretRef: { name: promptiq-secrets }
+        livenessProbe:
+          httpGet: { path: /health, port: 8000 }
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet: { path: /health, port: 8000 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: promptiq-backend
+spec:
+  selector: { app: promptiq-backend }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+{{ if .Values.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: promptiq-backend-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: promptiq-backend
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
+{{ end }}

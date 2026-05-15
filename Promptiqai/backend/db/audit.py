@@ -1,6 +1,6 @@
 import os
 from sqlalchemy import create_engine, text
-from passlib.hash import bcrypt
+import bcrypt
 
 _engine = None
 
@@ -15,6 +15,19 @@ def init_db():
     engine = _get_engine()
     try:
         with engine.connect() as conn:
+            conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS conversations (
+                    id SERIAL PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    user_id INTEGER NOT NULL,
+                    role TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    created_at TIMESTAMP DEFAULT NOW()
+                )
+            """))
+            conn.execute(text(
+                "CREATE INDEX IF NOT EXISTS idx_conv_session ON conversations(session_id)"
+            ))
             conn.execute(text("""
                 CREATE TABLE IF NOT EXISTS users (
                     id SERIAL PRIMARY KEY,
@@ -43,7 +56,7 @@ def init_db():
                 )
             """))
             # Seed demo users with hashed passwords
-            demo_hash = bcrypt.hash('demo123')
+            demo_hash = bcrypt.hashpw('demo123'.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
             for email, role in [
                 ('analyst@demo.com', 'analyst'),
                 ('manager@demo.com', 'manager'),
@@ -68,7 +81,7 @@ def verify_login(email: str, password: str):
             row = conn.execute(text(
                 "SELECT id, email, role, password_hash FROM users WHERE email = :e"
             ), {'e': email}).fetchone()
-            if row and row[3] and bcrypt.verify(password, row[3]):
+            if row and row[3] and bcrypt.checkpw(password.encode('utf-8'), row[3].encode('utf-8')):
                 return {'id': row[0], 'email': row[1], 'role': row[2]}
     except Exception as e:
         print(f'[db] verify_login error: {e}')
@@ -93,7 +106,7 @@ def get_users():
 def create_user(email: str, password: str, role: str):
     engine = _get_engine()
     try:
-        hashed = bcrypt.hash(password)
+        hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
         with engine.connect() as conn:
             conn.execute(text("""
                 INSERT INTO users (email, role, password_hash)
@@ -197,6 +210,35 @@ def get_stats() -> dict:
     except Exception as e:
         print(f'[db] get_stats error: {e}')
         return {'total_queries': 0, 'queries_today': 0, 'active_users': 0, 'recent_queries': []}
+
+# ── Conversation memory ───────────────────────────────────────────────────────
+
+def save_message(session_id: str, user_id: int, role: str, content: str):
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("""
+                INSERT INTO conversations (session_id, user_id, role, content)
+                VALUES (:sid, :uid, :role, :content)
+            """), {'sid': session_id, 'uid': user_id, 'role': role, 'content': content})
+            conn.commit()
+    except Exception as e:
+        print(f'[db] save_message error: {e}')
+
+def get_session_history(session_id: str, limit: int = 6) -> list:
+    """Return last N messages for a session as [{role, content}]."""
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text("""
+                SELECT role, content FROM conversations
+                WHERE session_id = :sid
+                ORDER BY created_at DESC LIMIT :lim
+            """), {'sid': session_id, 'lim': limit}).fetchall()
+            return [{'role': r[0], 'content': r[1]} for r in reversed(rows)]
+    except Exception as e:
+        print(f'[db] get_session_history error: {e}')
+        return []
 
 def get_history(user_id: int, role: str = 'analyst') -> list:
     engine = _get_engine()
