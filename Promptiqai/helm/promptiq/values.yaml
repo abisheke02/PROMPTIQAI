@@ -10,7 +10,7 @@ backend:
     requests: { cpu: "500m", memory: "1Gi" }
     limits:   { cpu: "2",    memory: "4Gi" }
   env:
-    OLLAMA_MODEL: qwen3
+    OLLAMA_MODEL: llama3
     JWT_EXPIRE_HOURS: "8"
   secrets:
     DB_URL: ""          # Set via --set or sealed-secrets
@@ -30,7 +30,7 @@ ollama:
   image: ollama/ollama
   tag: latest
   replicas: 1
-  models: ["qwen3", "nomic-embed-text"]
+  models: ["llama3", "nomic-embed-text"]
   resources:
     requests: { cpu: "2", memory: "8Gi" }
     limits:   { cpu: "4", memory: "16Gi" }

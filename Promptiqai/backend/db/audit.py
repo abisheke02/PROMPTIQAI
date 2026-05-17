@@ -211,6 +211,24 @@ def get_stats() -> dict:
         print(f'[db] get_stats error: {e}')
         return {'total_queries': 0, 'queries_today': 0, 'active_users': 0, 'recent_queries': []}
 
+def get_daily_stats(days: int = 7) -> list:
+    """Return query counts per day for the last N days."""
+    engine = _get_engine()
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text("""
+                SELECT DATE(timestamp) as day, COUNT(*) as count
+                FROM audit_log
+                WHERE timestamp >= NOW() - INTERVAL ':d days'
+                GROUP BY DATE(timestamp)
+                ORDER BY day ASC
+            """.replace(':d', str(days)))).fetchall()
+            return [{'date': str(r[0]), 'queries': r[1]} for r in rows]
+    except Exception as e:
+        print(f'[db] get_daily_stats error: {e}')
+        return []
+
+
 # ── Conversation memory ───────────────────────────────────────────────────────
 
 def save_message(session_id: str, user_id: int, role: str, content: str):

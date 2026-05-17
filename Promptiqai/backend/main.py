@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 import requests as _req
 
 from db.audit import (
-    log_query, get_history, get_stats, init_db,
+    log_query, get_history, get_stats, get_daily_stats, init_db,
     verify_login, get_users, create_user, delete_user, update_user_role,
     get_settings, save_settings,
     save_message, get_session_history,
@@ -177,6 +177,10 @@ async def stats(user=Depends(get_current_user)):
         'ollama_models': ollama_models,
         'es_cluster_status': es_health.get('status', 'unknown'),
     }
+
+@app.get('/stats/daily')
+async def daily_stats(days: int = 7, user=Depends(get_current_user)):
+    return {'days': days, 'data': get_daily_stats(days)}
 
 # ── Upload documents ──────────────────────────────────────────────────────────
 def _chunk_text(text: str, size: int = 400) -> list[str]:
@@ -417,13 +421,15 @@ async def jira_completed(project: str = None, user=Depends(get_current_user)):
         jira = get_jira()
         if not jira.host:
             demo = [
-                {'key': 'PROJ-101', 'summary': 'Payment gateway integration', 'assignee': 'Rahul S',  'status': 'Done', 'updated': '2025-05-13'},
-                {'key': 'PROJ-87',  'summary': 'AML report generation fix',   'assignee': 'Priya K',  'status': 'Done', 'updated': '2025-05-13'},
-                {'key': 'PROJ-94',  'summary': 'User role migration script',  'assignee': 'Amit V',   'status': 'Done', 'updated': '2025-05-13'},
-                {'key': 'PROJ-78',  'summary': 'Dashboard stats API',         'assignee': 'Deepa R',  'status': 'Done', 'updated': '2025-05-06'},
-                {'key': 'PROJ-82',  'summary': 'Role-based audit log filter', 'assignee': 'Suresh V', 'status': 'Done', 'updated': '2025-05-05'},
-                {'key': 'PROJ-85',  'summary': 'PDF upload + ES indexing',    'assignee': 'Ananya K', 'status': 'Done', 'updated': '2025-05-04'},
-                {'key': 'PROJ-90',  'summary': 'Qwen3 model integration',     'assignee': 'Rahul S',  'status': 'Done', 'updated': '2025-05-07'},
+                {'key': 'PROJ-101', 'summary': 'Payment gateway integration',      'assignee': 'Rahul S',  'status': 'Done', 'updated': '2026-05-14'},
+                {'key': 'PROJ-87',  'summary': 'AML report generation fix',        'assignee': 'Priya K',  'status': 'Done', 'updated': '2026-05-14'},
+                {'key': 'PROJ-94',  'summary': 'User role migration script',       'assignee': 'Amit V',   'status': 'Done', 'updated': '2026-05-13'},
+                {'key': 'PROJ-78',  'summary': 'Dashboard stats API',              'assignee': 'Deepa R',  'status': 'Done', 'updated': '2026-05-12'},
+                {'key': 'PROJ-82',  'summary': 'Role-based audit log filter',      'assignee': 'Suresh V', 'status': 'Done', 'updated': '2026-05-11'},
+                {'key': 'PROJ-85',  'summary': 'PDF upload + Elasticsearch index', 'assignee': 'Ananya K', 'status': 'Done', 'updated': '2026-05-11'},
+                {'key': 'PROJ-90',  'summary': 'Llama3 + RAG pipeline tuning',    'assignee': 'Rahul S',  'status': 'Done', 'updated': '2026-05-10'},
+                {'key': 'PROJ-96',  'summary': 'Insights analytics page',          'assignee': 'Deepa R',  'status': 'Done', 'updated': '2026-05-15'},
+                {'key': 'PROJ-99',  'summary': 'Jira & HRMS connector layer',      'assignee': 'Priya K',  'status': 'Done', 'updated': '2026-05-15'},
             ]
             return {'demo': True, 'issues': demo, 'count': len(demo)}
         issues = jira.get_completed_this_week(project=project)

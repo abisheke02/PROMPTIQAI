@@ -60,6 +60,7 @@ export default function Insights() {
   const [leave,         setLeave]         = useState([])
   const [headcount,     setHeadcount]     = useState({})
   const [attrition,     setAttrition]     = useState(null)
+  const [dailyStats,    setDailyStats]    = useState([])
   const [loadingJira,   setLoadingJira]   = useState(true)
   const [loadingHrms,   setLoadingHrms]   = useState(true)
   const [demoJira,      setDemoJira]      = useState(false)
@@ -75,6 +76,9 @@ export default function Insights() {
       setDemoJira(completed.demo || stuck.demo)
       setLoadingJira(false)
     }).catch(() => setLoadingJira(false))
+
+    fetch('http://localhost:8000/stats/daily', { headers: { Authorization: `Bearer ${token()}` } })
+      .then(r => r.json()).then(d => setDailyStats(d.data || [])).catch(() => {})
 
     Promise.all([
       fetch('http://localhost:8000/hrms/leave?min_days=10', { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
@@ -242,6 +246,25 @@ export default function Insights() {
               {attrition.resigned && <p className='text-sm text-app-muted mt-1'>{attrition.resigned} resignations</p>}
             </div>
             {demoHrms && <p className='text-[11px] text-app-muted max-w-xs text-right'>Connect HRMS in Settings → Connectors for live data</p>}
+          </div>
+        )}
+
+        {/* Platform Usage — real data from audit log */}
+        {dailyStats.length > 0 && (
+          <div className='mt-6'>
+            <Section title='Platform Query Volume (Last 7 Days)' icon='📊' loading={false}>
+              <ResponsiveContainer width='100%' height={220}>
+                <LineChart data={dailyStats} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray='3 3' stroke='var(--color-border, #e5e7eb)' />
+                  <XAxis dataKey='date' tick={{ fontSize: 10, fill: 'var(--color-muted, #6b7280)' }}
+                    tickFormatter={d => d.slice(5)} />
+                  <YAxis tick={{ fontSize: 10, fill: 'var(--color-muted, #6b7280)' }} allowDecimals={false} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Line type='monotone' dataKey='queries' name='Queries' stroke='#2563eb'
+                    strokeWidth={2} dot={{ fill: '#2563eb', r: 4 }} activeDot={{ r: 6 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </Section>
           </div>
         )}
 
