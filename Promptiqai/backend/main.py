@@ -32,7 +32,7 @@ app = FastAPI(title='PromptIQ API', version='1.0')
 app.add_middleware(
     CORSMiddleware,
     allow_origins=['*'],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=['*'],
     allow_headers=['*'],
 )
@@ -64,6 +64,25 @@ def require_admin_or_manager(user=Depends(get_current_user)):
 @app.on_event('startup')
 async def startup():
     init_db()
+    # Pre-load both models into Ollama so no cold-start on first query
+    import threading
+    def _warmup():
+        try:
+            import requests as _r
+            # 1. Load embedding model first
+            _r.post(f'{OLLAMA_URL}/api/embeddings',
+                json={'model': 'nomic-embed-text', 'prompt': 'warmup'},
+                timeout=60)
+            print('[startup] nomic-embed-text warm')
+            # 2. Load LLM
+            _r.post(f'{OLLAMA_URL}/api/generate',
+                json={'model': 'llama3', 'prompt': 'hi', 'stream': False,
+                      'options': {'num_predict': 1}, 'keep_alive': -1},
+                timeout=120)
+            print('[startup] llama3 warm')
+        except Exception as e:
+            print(f'[startup] warmup failed: {e}')
+    threading.Thread(target=_warmup, daemon=True).start()
 
 # ── Health ────────────────────────────────────────────────────────────────────
 @app.get('/health')

@@ -152,14 +152,12 @@ def agentic_query(question: str, department: str = None, history: list = None):
     # For policy/procedure questions — use standard RAG (fast + reliable)
     if intent == 'rag':
         from .retriever import retrieve
-        from .reranker  import rerank
         from .prompt    import build_prompt
         from .generator import generate
-        chunks  = retrieve(question, top_k=8, department=department)
-        ranked  = rerank(question, chunks, top_k=3)
-        prompt  = build_prompt(ranked, question, history=history or [])
+        chunks  = retrieve(question, top_k=3, department=department)
+        prompt  = build_prompt(chunks, question, history=history or [])
         sources = [{'doc_id': c['doc_id'], 'dept': c['department'],
-                    'score': round(c.get('final_score', c['score']), 3)} for c in ranked]
+                    'score': round(c['score'], 3)} for c in chunks]
         return generate(prompt), sources, 'rag'
 
     # For data/stats questions — try agent, fall back to RAG

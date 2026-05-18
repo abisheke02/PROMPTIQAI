@@ -15,7 +15,7 @@ def generate(prompt: str):
             f'{ollama_url}/api/generate',
             json={
                 'model': model, 'prompt': prompt, 'stream': True,
-                'options': {'num_predict': 350, 'num_ctx': 2048, 'temperature': 0.1},
+                'options': {'num_predict': 200, 'num_ctx': 1536, 'temperature': 0.1},
             },
             stream=True,
             timeout=(30, 300),

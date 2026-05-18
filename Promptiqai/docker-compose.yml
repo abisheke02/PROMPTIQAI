@@ -46,6 +46,9 @@ services:
   ollama:
     image: ollama/ollama
     restart: unless-stopped
+    environment:
+      - OLLAMA_KEEP_ALIVE=-1
+      - OLLAMA_MAX_LOADED_MODELS=2
     volumes:
       - ollama_data:/root/.ollama
     ports:
