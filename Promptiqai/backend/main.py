@@ -119,12 +119,35 @@ async def query(req: QueryRequest, user=Depends(get_current_user)):
     doc_ids = [s['doc_id'] for s in sources]
     log_query(user['id'], req.question, doc_ids)
 
+    import threading, queue as _queue
     def stream():
         yield json.dumps({'sources': sources, 'tool': tool_used}) + '\n'
+
+        # Run Ollama in a background thread; send keepalive newlines every 3s
+        # so the browser never sees a stalled connection and drops it.
+        q = _queue.Queue()
+        def _run():
+            try:
+                for tok in generator:
+                    q.put(tok)
+            except Exception as e:
+                q.put(f'\n\n[Error: {e}]')
+            finally:
+                q.put(None)
+
+        threading.Thread(target=_run, daemon=True).start()
+
         full_answer = []
-        for token in generator:
-            full_answer.append(token)
-            yield token
+        while True:
+            try:
+                tok = q.get(timeout=3)
+            except _queue.Empty:
+                yield ' '   # keepalive — frontend trims whitespace-only tokens
+                continue
+            if tok is None:
+                break
+            full_answer.append(tok)
+            yield tok
 
         if req.session_id:
             answer_text = ''.join(full_answer)

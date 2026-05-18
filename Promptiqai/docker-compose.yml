@@ -3,6 +3,7 @@ services:
   # ── Postgres ─────────────────────────────────────────────
   postgres:
     image: postgres:15-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: promptiq
       POSTGRES_USER: admin
@@ -21,6 +22,7 @@ services:
   # ── Elasticsearch ─────────────────────────────────────────
   elasticsearch:
     image: elasticsearch:8.11.0
+    restart: unless-stopped
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
@@ -43,6 +45,7 @@ services:
   # GPU is used automatically if available; works on CPU too (slower)
   ollama:
     image: ollama/ollama
+    restart: unless-stopped
     volumes:
       - ollama_data:/root/.ollama
     ports:
@@ -51,6 +54,7 @@ services:
   # ── FastAPI Backend ───────────────────────────────────────
   backend:
     build: ./backend
+    restart: unless-stopped
     ports:
       - '8000:8000'
     environment:
@@ -77,6 +81,7 @@ services:
   # ── React Frontend ────────────────────────────────────────
   frontend:
     build: ./frontend
+    restart: unless-stopped
     ports:
       - '3000:80'
     depends_on:

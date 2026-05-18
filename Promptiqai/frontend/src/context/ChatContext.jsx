@@ -33,7 +33,7 @@ export function ChatProvider({ children }) {
     setHistory(prev => [...prev, entry])
 
     const token = localStorage.getItem('token')
-    const body  = { question: q, session_id: sessionId.current }
+    const body  = { question: q, session_id: sessionId.current, use_agent: false }
     if (d) body.department = d
 
     try {
@@ -102,10 +102,13 @@ export function ChatProvider({ children }) {
           continue
         }
 
-        // Flush answer tokens to the UI in real time
-        setHistory(prev => prev.map(e =>
-          e.id === entry.id ? { ...e, answer: e.answer + accumulated } : e
-        ))
+        // Flush answer tokens — skip whitespace-only keepalive pings
+        const flushed = accumulated.replace(/ +$/, '')
+        if (flushed) {
+          setHistory(prev => prev.map(e =>
+            e.id === entry.id ? { ...e, answer: e.answer + flushed } : e
+          ))
+        }
         accumulated = ''
       }
     } catch {
