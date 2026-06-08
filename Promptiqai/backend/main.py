@@ -17,7 +17,6 @@ from db.audit import (
     save_message, get_session_history,
 )
 from rag.pipeline import rag_query
-from rag.judge   import judge as llm_judge
 from rag.agent   import agentic_query
 
 SECRET_KEY   = os.getenv('JWT_SECRET', 'change-me-in-production')
@@ -171,11 +170,6 @@ async def query(req: QueryRequest, user=Depends(get_current_user)):
         if req.session_id:
             answer_text = ''.join(full_answer)
             save_message(req.session_id, user['id'], 'assistant', answer_text)
-            try:
-                verdict = llm_judge(req.question, answer_text)
-                yield '\n' + json.dumps({'__judge__': verdict})
-            except Exception:
-                pass
 
     return StreamingResponse(stream(), media_type='text/event-stream')
 

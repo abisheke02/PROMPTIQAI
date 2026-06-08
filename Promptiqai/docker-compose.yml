@@ -49,6 +49,9 @@ services:
     environment:
       - OLLAMA_KEEP_ALIVE=-1
       - OLLAMA_MAX_LOADED_MODELS=2
+      - HTTPS_PROXY=
+      - SSL_CERT_FILE=
+      - OLLAMA_SKIP_VERIFY_CERT=true
     volumes:
       - ollama_data:/root/.ollama
     ports:
