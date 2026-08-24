@@ -54,7 +54,7 @@ export default function History() {
 
   useEffect(() => {
     const token = localStorage.getItem('token')
-    fetch('http://localhost:8000/history', {
+    fetch('http://localhost:8010/history', {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(r => r.json())

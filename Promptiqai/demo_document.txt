@@ -1,7 +1,7 @@
 PROMPTIQ ENTERPRISE POLICY - 2026
 
 1. DATA PRIVACY:
-PromptIQ ensures that all data stays within the organizational firewall. No data is ever sent to external APIs like OpenAI.
+EnterpriseIQ ensures that all data stays within the organizational firewall. No data is ever sent to external APIs like OpenAI.
 
 2. LOGGING:
 Every query made by any user is logged in the immutable PostgreSQL audit trail, including the exact source chunks retrieved from Elasticsearch.

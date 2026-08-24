@@ -100,7 +100,7 @@ export default function Upload() {
       form.append('department', item.department)
       form.append('doc_type', item.docType)
       try {
-        const res  = await fetch('http://localhost:8000/upload', {
+        const res  = await fetch('http://localhost:8010/upload', {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
           body: form,

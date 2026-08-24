@@ -1,11 +1,11 @@
-# 🚀 PromptIQAI — Enterprise Demo Reference
+# 🚀 EnterpriseIQ — Enterprise Demo Reference
 > **Complete walkthrough of every major feature built in this tool — ready for enterprise presentation.**
 
 ---
 
-## 📌 What Is PromptIQAI?
+## 📌 What Is EnterpriseIQ?
 
-**PromptIQAI** is a **fully on-premise, enterprise-grade Retrieval-Augmented Generation (RAG) platform** built for organizations — specifically banking/financial sector — that need to query their internal documents using AI, **without sending any data to OpenAI or any external cloud LLM**.
+**EnterpriseIQ** is a **fully on-premise, enterprise-grade Retrieval-Augmented Generation (RAG) platform** built for organizations — specifically banking/financial sector — that need to query their internal documents using AI, **without sending any data to OpenAI or any external cloud LLM**.
 
 > **Key selling point:** 100% private. Your documents never leave your servers. The AI runs locally.
 
@@ -117,7 +117,7 @@ Returns top 5 most semantically similar document chunks
 ```python
 # Example prompt structure:
 """
-You are PromptIQ, a secure enterprise AI assistant for a bank.
+You are EnterpriseIQ, a secure enterprise AI assistant for a bank.
 Answer the question using ONLY the source documents provided below.
 Always cite which Source number you used (e.g. "Source 1").
 If the answer is not in the documents, say exactly:
@@ -227,7 +227,7 @@ CREATE TABLE settings (
 
 ## 🔗 Databricks Integration
 
-Two ways Databricks integrates with PromptIQAI:
+Two ways Databricks integrates with EnterpriseIQ:
 
 ### 1. Data Ingestion Pipeline (`pipeline/ingest.py`)
 - Connects to Databricks SQL Warehouse via REST API (no SDK dependency)
@@ -325,7 +325,7 @@ dbfs:/user/hive/warehouse/promptiq.db/documents/
 
 ## ⚡ Key Differentiators vs. Generic Chatbots
 
-| Factor | PromptIQAI | Generic ChatGPT/Copilot |
+| Factor | EnterpriseIQ | Generic ChatGPT/Copilot |
 |--------|------------|------------------------|
 | Data stays on-premise | ✅ Yes | ❌ No |
 | Answers from YOUR docs only | ✅ Yes | ❌ General knowledge |

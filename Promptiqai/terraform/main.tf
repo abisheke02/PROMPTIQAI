@@ -158,7 +158,7 @@ resource "aws_db_instance" "postgres" {
 
 # ── KMS Key (Encryption at rest) ─────────────────────────────────────────────
 resource "aws_kms_key" "main" {
-  description             = "PromptIQ encryption key"
+  description             = "EnterpriseIQ encryption key"
   deletion_window_in_days = 7
   enable_key_rotation     = true
   tags                    = local.tags

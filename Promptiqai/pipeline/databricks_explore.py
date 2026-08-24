@@ -1,5 +1,5 @@
 """
-PromptIQ — Databricks Explorer
+EnterpriseIQ — Databricks Explorer
 
 Connects to a Databricks workspace and lists available catalogs,
 schemas, and tables. Use this to find where your data lives before
@@ -67,7 +67,7 @@ def explore():
         sys.exit(1)
 
     print(f'\n{"="*60}')
-    print(f'PromptIQ — Databricks Explorer')
+    print(f'EnterpriseIQ — Databricks Explorer')
     print(f'Workspace: {DATABRICKS_HOST}')
     print(f'{"="*60}\n')
 

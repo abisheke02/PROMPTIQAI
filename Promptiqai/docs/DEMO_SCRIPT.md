@@ -1,4 +1,4 @@
-# PromptIQ — Investor Demo Script
+# EnterpriseIQ — Investor Demo Script
 **Duration:** 8–10 minutes | **URL:** http://localhost:3000
 
 ---
@@ -7,7 +7,7 @@
 
 > "Banks, law firms, and government agencies sit on massive amounts of private data —
 > policies, audit reports, compliance documents. They can't send that data to OpenAI or any cloud AI.
-> PromptIQ lets them ask questions across all that data using a private LLM running inside their own firewall.
+> EnterpriseIQ lets them ask questions across all that data using a private LLM running inside their own firewall.
 > Let me show you."
 
 ---
@@ -36,7 +36,7 @@
 **Point to:**
 - Stat cards — "10 queries today, 1304 chunks indexed from Databricks"
 - Infrastructure panel — "Databricks: Connected. Llama3: Healthy."
-- Architecture banner — "Databricks → Elasticsearch → Llama3 → PromptIQ. Air-gapped."
+- Architecture banner — "Databricks → Elasticsearch → Llama3 → EnterpriseIQ. Air-gapped."
 - Recent Queries panel — "Every query is logged with the user and sources cited."
 
 **Action:** Click **Open Chat →**

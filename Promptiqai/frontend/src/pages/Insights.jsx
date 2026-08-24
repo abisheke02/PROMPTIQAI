@@ -68,8 +68,8 @@ export default function Insights() {
 
   useEffect(() => {
     Promise.all([
-      fetch('http://localhost:8000/jira/completed', { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
-      fetch('http://localhost:8000/jira/stuck',     { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
+      fetch('http://localhost:8010/jira/completed', { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
+      fetch('http://localhost:8010/jira/stuck',     { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
     ]).then(([completed, stuck]) => {
       setJiraCompleted(completed.issues || [])
       setJiraStuck(stuck.issues || [])
@@ -77,13 +77,13 @@ export default function Insights() {
       setLoadingJira(false)
     }).catch(() => setLoadingJira(false))
 
-    fetch('http://localhost:8000/stats/daily', { headers: { Authorization: `Bearer ${token()}` } })
+    fetch('http://localhost:8010/stats/daily', { headers: { Authorization: `Bearer ${token()}` } })
       .then(r => r.json()).then(d => setDailyStats(d.data || [])).catch(() => {})
 
     Promise.all([
-      fetch('http://localhost:8000/hrms/leave?min_days=10', { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
-      fetch('http://localhost:8000/hrms/headcount',          { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
-      fetch('http://localhost:8000/hrms/attrition?months=3', { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
+      fetch('http://localhost:8010/hrms/leave?min_days=10', { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
+      fetch('http://localhost:8010/hrms/headcount',          { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
+      fetch('http://localhost:8010/hrms/attrition?months=3', { headers: { Authorization: `Bearer ${token()}` } }).then(r => r.json()),
     ]).then(([lv, hc, att]) => {
       setLeave(lv.employees || [])
       setHeadcount(hc.headcount || {})

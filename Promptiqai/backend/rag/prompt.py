@@ -21,7 +21,7 @@ def build_prompt(context_chunks: list, question: str, history: list = None) -> s
             turns.append(f"{prefix}: {msg['content']}")
         history_block = '\n--- CONVERSATION HISTORY ---\n' + '\n'.join(turns) + '\n--- END HISTORY ---\n\n'
 
-    return f"""You are PromptIQ, a secure enterprise AI assistant.
+    return f"""You are EnterpriseIQ, a secure enterprise AI assistant.
 Answer using ONLY the source documents below. Be concise and factual.
 Use bullet points for lists. Cite which Source number you used.
 If the answer is not in the documents, say exactly:

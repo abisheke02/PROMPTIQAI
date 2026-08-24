@@ -1,5 +1,5 @@
 """
-PromptIQ Agentic Layer — LangChain tool-routing agent.
+EnterpriseIQ Agentic Layer — LangChain tool-routing agent.
 
 The agent decides which tool to use based on the question:
   - search_documents  → RAG pipeline (policy questions, procedure lookups)

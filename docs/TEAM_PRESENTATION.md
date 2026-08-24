@@ -1,11 +1,11 @@
-# PromptIQ — Team Presentation
+# EnterpriseIQ — Team Presentation
 ### Google Meet · ~15 min
 
 ---
 
-## SLIDE 1 — What is PromptIQ?
+## SLIDE 1 — What is EnterpriseIQ?
 
-**PromptIQ is a private AI assistant for your organisation.**
+**EnterpriseIQ is a private AI assistant for your organisation.**
 
 - You type a question in plain English
 - It searches your internal documents
@@ -26,7 +26,7 @@ Banks, hospitals, legal teams can't use ChatGPT because:
 | General AI doesn't know your policies | Hallucinated answers, wrong procedures |
 | No audit trail | Can't prove who asked what |
 
-**PromptIQ solves all three.**
+**EnterpriseIQ solves all three.**
 
 ---
 
@@ -136,11 +136,12 @@ Everything runs in Docker — one command starts the whole platform.
 
 | Feature | Status |
 |---|---|
-| Landing page before login | Planned |
-| PDF/file upload via UI | Planned |
-| User management page (admin) | Planned |
-| Databricks config in UI | Planned |
-| S3 / internal DB connectors | Roadmap |
+| Landing page before login | Done |
+| PDF/file upload via UI | Done |
+| User management page (admin) | Done |
+| Databricks config in UI | Done — live-tested against a real workspace |
+| S3 connector | Roadmap |
+| Generic internal DB connector | Roadmap |
 | Multi-tenant workspaces | Roadmap |
 
 ---
@@ -154,7 +155,7 @@ Everything runs in Docker — one command starts the whole platform.
 > Llama3-8B runs on CPU. Slower (5–10s per answer) but fully functional.
 
 **"How is this different from Azure OpenAI?"**
-> Azure OpenAI still sends data to Microsoft. PromptIQ never calls any external API.
+> Azure OpenAI still sends data to Microsoft. EnterpriseIQ never calls any external API.
 
 **"Can we control who sees what?"**
 > Yes — role system already built. Per-department document filtering also available.

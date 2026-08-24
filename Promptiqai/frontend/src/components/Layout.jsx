@@ -5,6 +5,9 @@ import { useChat } from '../context/ChatContext'
 const NAV = [
   { path: '/dashboard', label: 'Dashboard', roles: ['analyst','manager','admin'] },
   { path: '/chat',      label: 'Chat',      roles: ['analyst','manager','admin'] },
+  { path: '/agents',    label: 'Agents',    roles: ['manager','admin'] },
+  { path: '/workflows', label: 'Workflows', roles: ['manager','admin'] },
+  { path: '/industries', label: 'Industries', roles: ['manager','admin'] },
   { path: '/history',   label: 'Audit Log', roles: ['analyst','manager','admin'] },
   { path: '/insights',  label: 'Insights',  roles: ['manager','admin'] },
   { path: '/upload',    label: 'Upload',    roles: ['manager','admin'] },
@@ -12,7 +15,7 @@ const NAV = [
   { path: '/settings',  label: 'Settings',  roles: ['admin'] },
 ]
 
-export default function Layout({ children, title }) {
+export default function Layout({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
   const email    = localStorage.getItem('email') || ''
@@ -24,7 +27,7 @@ export default function Layout({ children, title }) {
 
   const handleLogout = () => {
     localStorage.clear()
-    navigate('/')
+    navigate('/login')
   }
 
   const visibleNav = NAV.filter(n => n.roles.includes(role))
@@ -46,10 +49,9 @@ export default function Layout({ children, title }) {
           {/* Logo */}
           <div className='flex items-center gap-2 shrink-0'>
             <div className='w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20'>
-              <span className='text-white text-xs font-bold'>PQ</span>
+              <span className='text-white text-xs font-bold'>EI</span>
             </div>
-            <span className='text-base font-bold text-app-text hidden sm:block'>PromptIQ</span>
-            {title && <span className='text-xs text-app-muted hidden lg:block'>{title}</span>}
+            <span className='text-base font-bold text-app-text hidden sm:block'>EnterpriseIQ</span>
           </div>
 
           {/* Nav */}

@@ -1,11 +1,11 @@
 #!/bin/bash
-# PromptIQ — One-command deploy script
+# EnterpriseIQ — One-command deploy script
 # Run on any Linux server (AWS EC2, Azure VM, on-prem)
 # Usage: bash deploy.sh
 
 set -e
 
-echo "=== PromptIQ Deploy ==="
+echo "=== EnterpriseIQ Deploy ==="
 
 # 1. Check Docker
 if ! command -v docker &> /dev/null; then
@@ -34,7 +34,7 @@ until curl -sf http://localhost:8000/health > /dev/null; do
 done
 
 echo ""
-echo "=== PromptIQ is running ==="
+echo "=== EnterpriseIQ is running ==="
 echo "   Local:    http://localhost"
 echo "   API docs: http://localhost:8000/docs"
 echo ""

@@ -25,7 +25,7 @@ export default function Settings() {
   const token = () => localStorage.getItem('token')
 
   useEffect(() => {
-    fetch('http://localhost:8000/settings', {
+    fetch('http://localhost:8010/settings', {
       headers: { Authorization: `Bearer ${token()}` }
     })
       .then(r => r.json())
@@ -50,7 +50,7 @@ export default function Settings() {
   const save = async () => {
     setSaving(true)
     setMsg(null)
-    const res = await fetch('http://localhost:8000/settings', {
+    const res = await fetch('http://localhost:8010/settings', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...brand, ...db }),

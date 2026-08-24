@@ -1,4 +1,4 @@
-# PromptIQ
+# EnterpriseIQ
 
 **Enterprise AI that queries private data — without sending anything to the internet.**
 
@@ -8,7 +8,7 @@ Built for BFSI, Legal, and Government — sectors where data cannot leave the or
 
 ## What it is
 
-PromptIQ is a private AI platform that lets enterprise teams ask questions about their own data using natural language. The AI runs entirely inside their infrastructure — no OpenAI, no data leaving the boundary, full compliance readiness out of the box.
+EnterpriseIQ is a private AI platform that lets enterprise teams ask questions about their own data using natural language. The AI runs entirely inside their infrastructure — no OpenAI, no data leaving the boundary, full compliance readiness out of the box.
 
 ## How it works
 

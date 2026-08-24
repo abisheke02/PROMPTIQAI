@@ -125,7 +125,7 @@ This policy establishes rules and guidelines for the secure use of organisationa
 
 7.2 AI Tool Policy
 - Public AI tools (ChatGPT, Gemini, Copilot) must NOT be used for company confidential data
-- All AI-assisted work must use only approved internal AI tools (PromptIQ)
+- All AI-assisted work must use only approved internal AI tools (EnterpriseIQ)
 - Inputting customer names, account numbers, financial data, or internal strategy into public AI is a policy violation
 - Violation of AI policy will trigger immediate escalation to CISO and may result in termination
 

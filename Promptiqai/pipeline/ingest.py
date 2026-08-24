@@ -1,5 +1,5 @@
 """
-PromptIQ — Data Ingestion Pipeline
+EnterpriseIQ — Data Ingestion Pipeline
 
 Reads documents from Databricks (or local demo JSON fallback),
 chunks them, embeds with nomic-embed-text via Ollama,

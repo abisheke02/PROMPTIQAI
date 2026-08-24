@@ -1,4 +1,4 @@
--- PromptIQ — Postgres schema
+-- EnterpriseIQ — Postgres schema
 -- Runs automatically on first container start via docker-entrypoint-initdb.d
 
 CREATE TABLE IF NOT EXISTS users (

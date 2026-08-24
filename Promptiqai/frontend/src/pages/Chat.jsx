@@ -125,7 +125,7 @@ export default function Chat() {
             {history.length === 0 && (
               <div className='text-center py-20 animate-in fade-in zoom-in-95 duration-500'>
                 <div className='w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-blue-500/20'>
-                  <span className='text-blue-600 text-2xl font-bold'>PQ</span>
+                  <span className='text-blue-600 text-2xl font-bold'>EI</span>
                 </div>
                 <h2 className='text-xl font-bold text-app-text mb-2'>Ask your internal knowledge base</h2>
                 <p className='text-sm text-app-muted mb-1 max-w-sm mx-auto'>Powered by Llama3 — answers continue even when you switch tabs</p>

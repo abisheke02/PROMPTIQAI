@@ -4,10 +4,10 @@ import axios from 'axios'
 import ThemeToggle from '../components/ThemeToggle'
 
 const FEATURES = [
-  { icon: '🔒', title: 'Zero Data Egress', desc: 'All queries run inside your firewall. No data ever leaves your network.' },
-  { icon: '🧠', title: 'Private LLM', desc: 'Powered by Llama3 running fully offline — no OpenAI, no cloud API calls.' },
-  { icon: '📂', title: 'Your Data Sources', desc: 'Connects to Databricks, Elasticsearch, S3, and internal databases.' },
-  { icon: '📋', title: 'Full Audit Trail', desc: 'Every query logged to Postgres with user, timestamp, and sources cited.' },
+  { icon: '🔒', title: 'Zero Data Egress', desc: 'Ollama, Elasticsearch, and PostgreSQL run on your own infrastructure — nothing ever calls out to OpenAI or any external API.' },
+  { icon: '🧠', title: 'RAG, Not Fine-Tuning', desc: 'Llama3 runs locally, unmodified. It answers only from retrieved document chunks, so knowledge updates instantly — no retraining, no GPU needed.' },
+  { icon: '📂', title: 'Your Data Sources', desc: 'Live-synced from Databricks, PDF uploads, and connectors (Jira, HRMS) — all feeding one Elasticsearch vector index.' },
+  { icon: '📋', title: 'Full Audit Trail', desc: 'Every query, retrieved source, user, and timestamp is written permanently to PostgreSQL for compliance review.' },
 ]
 
 const SECTORS = ['Banking', 'Legal', 'Government', 'Healthcare', 'Insurance']
@@ -24,7 +24,7 @@ export default function Login() {
     setLoading(true)
     setError('')
     try {
-      const res = await axios.post('http://localhost:8000/auth/login', { email, password })
+      const res = await axios.post('http://localhost:8010/auth/login', { email, password })
       localStorage.setItem('token', res.data.token)
       localStorage.setItem('role', res.data.role)
       localStorage.setItem('email', res.data.email)
@@ -49,10 +49,10 @@ export default function Login() {
           {/* Logo */}
           <div className='flex items-center gap-3 mb-16'>
             <div className='w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-2xl shadow-blue-600/30'>
-              <span className='text-white text-sm font-bold'>PQ</span>
+              <span className='text-white text-sm font-bold'>EI</span>
             </div>
             <div>
-              <span className='text-xl font-bold'>PromptIQ</span>
+              <span className='text-xl font-bold'>EnterpriseIQ</span>
               <span className='ml-2 text-[10px] bg-blue-500/10 text-blue-400 px-2.5 py-1 rounded-lg border border-blue-500/20 font-bold uppercase tracking-wider'>Enterprise</span>
             </div>
           </div>
@@ -105,9 +105,9 @@ export default function Login() {
           {/* Mobile logo */}
           <div className='flex items-center gap-3 mb-10 lg:hidden'>
             <div className='w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg'>
-              <span className='text-white text-sm font-bold'>PQ</span>
+              <span className='text-white text-sm font-bold'>EI</span>
             </div>
-            <span className='text-2xl font-bold text-app-text tracking-tight'>PromptIQ</span>
+            <span className='text-2xl font-bold text-app-text tracking-tight'>EnterpriseIQ</span>
           </div>
 
           <h3 className='text-3xl font-bold text-app-text mb-2 tracking-tight'>Secure Access</h3>
@@ -181,7 +181,7 @@ export default function Login() {
           </div>
 
           <p className='text-[10px] text-app-muted text-center mt-10 font-bold uppercase tracking-[0.3em]'>
-            PromptIQ Engine v1.0.4-stable
+            EnterpriseIQ Engine v1.0.4-stable
           </p>
         </div>
       </div>

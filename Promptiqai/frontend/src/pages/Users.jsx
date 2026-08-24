@@ -21,7 +21,7 @@ export default function Users() {
   const token = () => localStorage.getItem('token')
 
   const fetchUsers = () => {
-    fetch('http://localhost:8000/users', {
+    fetch('http://localhost:8010/users', {
       headers: { Authorization: `Bearer ${token()}` }
     })
       .then(r => r.json())
@@ -47,7 +47,7 @@ export default function Users() {
     if (!form.email || !form.password) return
     setSaving(true)
     setMsg(null)
-    const res = await fetch('http://localhost:8000/users', {
+    const res = await fetch('http://localhost:8010/users', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
@@ -66,7 +66,7 @@ export default function Users() {
 
   const deleteUser = async (id, email) => {
     if (!confirm(`Delete ${email}?`)) return
-    await fetch(`http://localhost:8000/users/${id}`, {
+    await fetch(`http://localhost:8010/users/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token()}` },
     })
@@ -75,7 +75,7 @@ export default function Users() {
   }
 
   const changeRole = async (id, role) => {
-    await fetch(`http://localhost:8000/users/${id}`, {
+    await fetch(`http://localhost:8010/users/${id}`, {
       method: 'PATCH',
       headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ role }),

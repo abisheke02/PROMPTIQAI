@@ -1,5 +1,5 @@
 """
-PromptIQ — Demo Data Generator
+EnterpriseIQ — Demo Data Generator
 
 Generates 500+ realistic fake banking records and saves them to:
   pipeline/demo_data.json  (for local use with ingest.py --demo)

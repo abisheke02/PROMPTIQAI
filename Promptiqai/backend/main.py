@@ -1,4 +1,5 @@
 import os, io, json, time as _time
+
 from connectors.jira  import get_jira
 from connectors.hrms  import get_hrms, get_leave_report_demo, get_headcount_demo, DEMO_LEAVE_DATA, DEMO_HEADCOUNT
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
@@ -16,6 +17,10 @@ from db.audit import (
     get_settings, save_settings,
     save_message, get_session_history,
 )
+from agents.router import router as agents_router
+from workflows.router import router as workflows_router
+from industries.router import router as industries_router
+
 from rag.pipeline import rag_query
 from rag.agent   import agentic_query
 
@@ -26,7 +31,7 @@ ES_URL       = os.getenv('ELASTIC_URL', 'http://elasticsearch:9200')
 OLLAMA_URL   = os.getenv('OLLAMA_URL',  'http://ollama:11434')
 INDEX        = 'promptiq_docs'
 
-app = FastAPI(title='PromptIQ API', version='1.0')
+app = FastAPI(title='EnterpriseIQ API', version='1.0')
 
 app.add_middleware(
     CORSMiddleware,
@@ -35,6 +40,11 @@ app.add_middleware(
     allow_methods=['*'],
     allow_headers=['*'],
 )
+
+# ── Register Phase 3 routers ─────────────────────────────────────────────────
+app.include_router(agents_router)
+app.include_router(workflows_router)
+app.include_router(industries_router)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='/auth/login')
 
@@ -63,6 +73,15 @@ def require_admin_or_manager(user=Depends(get_current_user)):
 @app.on_event('startup')
 async def startup():
     init_db()
+    # Initialize Phase 3 tables
+    from agents.models import init_agents_db
+    from agents.presets import seed_preset_agents
+    from workflows.models import init_workflows_db
+    from workflows.scheduler import load_all_schedules
+    init_agents_db()
+    seed_preset_agents()
+    init_workflows_db()
+    load_all_schedules()
     # Pre-load both models into Ollama so no cold-start on first query
     import threading
     def _warmup():
@@ -334,7 +353,7 @@ async def write_settings(data: dict, user=Depends(require_admin)):
 async def branding():
     s = get_settings()
     return {
-        'company_name': s.get('company_name', 'PromptIQ'),
+        'company_name': s.get('company_name', 'EnterpriseIQ'),
         'logo_url':     s.get('logo_url', ''),
         'primary_color':s.get('primary_color', '#2563eb'),
         'tagline':      s.get('tagline', 'Enterprise AI Platform'),

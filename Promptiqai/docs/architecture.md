@@ -1,4 +1,4 @@
-# PromptIQ — Architecture
+# EnterpriseIQ — Architecture
 
 ## System Overview
 

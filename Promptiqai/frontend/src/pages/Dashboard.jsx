@@ -76,10 +76,10 @@ export default function Dashboard() {
   const fetchStats = async () => {
     const token = localStorage.getItem('token')
     try {
-      const res = await fetch('http://localhost:8000/stats', {
+      const res = await fetch('http://localhost:8010/stats', {
         headers: { Authorization: `Bearer ${token}` }
       })
-      if (res.status === 401) { navigate('/'); return }
+      if (res.status === 401) { navigate('/login'); return }
       setStats(await res.json())
     } catch {
       // keep existing stats, retry on next interval
@@ -99,7 +99,7 @@ export default function Dashboard() {
     setSyncMsg(null)
     const token = localStorage.getItem('token')
     try {
-      const res = await fetch('http://localhost:8000/sync', {
+      const res = await fetch('http://localhost:8010/sync', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -236,7 +236,7 @@ export default function Dashboard() {
                   <p className='text-slate-400 text-sm max-w-md'>Multi-layer security architecture ensures no data ever leaves your internal network. 100% compliant and private.</p>
                 </div>
                 <div className='flex items-center gap-2 flex-wrap'>
-                  {['Databricks', 'Elasticsearch', 'Llama3', 'PromptIQ'].map((step, i) => (
+                  {['Databricks', 'Elasticsearch', 'Llama3', 'EnterpriseIQ'].map((step, i) => (
                     <div key={i} className='flex items-center gap-2'>
                        <span className='text-[10px] font-bold bg-white/5 text-white/80 px-4 py-2 rounded-lg border border-white/10 hover:bg-white/10 transition-colors'>
                         {step}

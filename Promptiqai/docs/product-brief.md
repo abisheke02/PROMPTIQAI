@@ -1,4 +1,4 @@
-# PromptIQ — Product Brief
+# EnterpriseIQ — Product Brief
 
 ## The Problem
 
@@ -6,7 +6,7 @@ Enterprises cannot use AI tools like ChatGPT because their data is confidential.
 
 ## The Solution
 
-PromptIQ is a private AI platform that runs entirely inside an organisation's own infrastructure. AI-powered queries on private data with zero external dependency.
+EnterpriseIQ is a private AI platform that runs entirely inside an organisation's own infrastructure. AI-powered queries on private data with zero external dependency.
 
 ## The Market
 
