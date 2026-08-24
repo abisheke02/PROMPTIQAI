@@ -12,7 +12,7 @@ _engine = None
 def _get_engine():
     global _engine
     if _engine is None:
-        url = os.getenv('DB_URL', '[REDACTED_CONN_STRING]://localhost:5432/promptiq')
+        url = os.getenv('DB_URL', 'postgresql://admin:demo123@localhost:5432/promptiq')
         _engine = create_engine(url, pool_pre_ping=True)
     return _engine
 
@@ -120,7 +120,7 @@ def create_workflow(name: str, description: str, agent_id: int, schedule_cron: s
             row = conn.execute(text("""
                 INSERT INTO workflows (name, description, agent_id, schedule_cron,
                                        tools, trigger_type, created_by)
-                VALUES (:name, :desc, :agent_id, :cron, :tools::jsonb, :trigger, :uid)
+                VALUES (:name, :desc, :agent_id, :cron, CAST(:tools AS jsonb), :trigger, :uid)
                 RETURNING id
             """), {
                 'name': name, 'desc': description, 'agent_id': agent_id,
@@ -149,7 +149,7 @@ def update_workflow(workflow_id: int, **kwargs) -> dict:
         params = {'id': workflow_id}
         for k, v in updates.items():
             if k == 'tools':
-                set_parts.append(f"{k} = :{k}::jsonb")
+                set_parts.append(f"{k} = CAST(:{k} AS jsonb)")
                 params[k] = json.dumps(v)
             else:
                 set_parts.append(f"{k} = :{k}")
@@ -208,7 +208,7 @@ def complete_execution(execution_id: int, status: str, result_summary: str,
                 UPDATE workflow_executions
                 SET status = :status, completed_at = NOW(), result_summary = :summary,
                     tokens_used = :tokens, duration_ms = :duration,
-                    tools_used = :tools::jsonb, error_message = :error
+                    tools_used = CAST(:tools AS jsonb), error_message = :error
                 WHERE id = :id
             """), {
                 'id': execution_id, 'status': status, 'summary': result_summary,

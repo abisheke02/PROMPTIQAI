@@ -65,7 +65,7 @@ async def create_new_agent(req: AgentCreate, user=Depends(get_current_user)):
     agent = create_agent(
         name=req.name, type=req.type, description=req.description,
         system_prompt=req.system_prompt, tools_config=req.tools_config,
-        model_config=req.model_config, created_by=user['id']
+        model_config=req.model_settings, created_by=user['id']
     )
     if not agent:
         raise HTTPException(status_code=500, detail='Failed to create agent')
@@ -83,7 +83,10 @@ async def update_existing_agent(agent_id: int, req: AgentUpdate, user=Depends(ge
     if not existing:
         raise HTTPException(status_code=404, detail='Agent not found')
 
-    updated = update_agent(agent_id, **req.dict(exclude_unset=True))
+    update_data = req.dict(exclude_unset=True)
+    if 'model_settings' in update_data:
+        update_data['model_config'] = update_data.pop('model_settings')
+    updated = update_agent(agent_id, **update_data)
     if not updated:
         raise HTTPException(status_code=500, detail='Failed to update agent')
     return updated

@@ -100,7 +100,7 @@ def seed_preset_agents():
                     conn.execute(text("""
                         INSERT INTO agents (name, type, description, system_prompt,
                                             tools_config, model_config, created_by)
-                        VALUES (:name, :type, :desc, :prompt, :tools::jsonb, :model::jsonb, NULL)
+                        VALUES (:name, :type, :desc, :prompt, CAST(:tools AS jsonb), CAST(:model AS jsonb), NULL)
                     """), {
                         'name': preset['name'], 'type': preset['type'],
                         'desc': preset['description'], 'prompt': preset['system_prompt'],

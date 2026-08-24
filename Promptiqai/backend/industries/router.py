@@ -4,14 +4,15 @@ compliance checking, and fraud detection.
 """
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
 from typing import Optional, Dict, List
 
 from .base import get_module, list_modules, init_all_modules
 from .fraud_detection import FraudDetectionEngine
 
-import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import os
+from jose import jwt, JWTError
 
 router = APIRouter(prefix='/industries', tags=['Industries'])
 
@@ -20,12 +21,19 @@ init_all_modules()
 _fraud_engine = FraudDetectionEngine()
 
 
-# ── Helper: Get current user (import from main app context) ──────────────────
+# ── Auth (self-contained, same convention as agents/workflows routers) ───────
 
-def _get_auth_dependency():
-    """Lazy import to avoid circular dependency."""
-    from main import get_current_user
-    return get_current_user
+SECRET_KEY = os.getenv('JWT_SECRET', 'change-me-in-production')
+ALGORITHM = os.getenv('JWT_ALGORITHM', 'HS256')
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl='/auth/login')
+
+
+async def get_current_user(token: str = Depends(oauth2_scheme)):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return {'id': int(payload['sub']), 'email': payload['email'], 'role': payload['role']}
+    except JWTError:
+        raise HTTPException(status_code=401, detail='Invalid or expired token')
 
 
 # ── Schemas ──────────────────────────────────────────────────────────────────
@@ -55,7 +63,7 @@ class FraudConfigRequest(BaseModel):
 # ── Routes ───────────────────────────────────────────────────────────────────
 
 @router.get('')
-async def list_industries(user=Depends(_get_auth_dependency())):
+async def list_industries(user=Depends(get_current_user)):
     """List all available industry modules with their configuration summary."""
     modules = list_modules()
     return {
@@ -65,7 +73,7 @@ async def list_industries(user=Depends(_get_auth_dependency())):
 
 
 @router.get('/{name}')
-async def get_industry(name: str, user=Depends(_get_auth_dependency())):
+async def get_industry(name: str, user=Depends(get_current_user)):
     """Get detailed configuration for a specific industry module."""
     module = get_module(name)
     if not module:
@@ -84,7 +92,7 @@ async def get_industry(name: str, user=Depends(_get_auth_dependency())):
 
 
 @router.get('/{name}/compliance-checklist')
-async def get_compliance_checklist(name: str, user=Depends(_get_auth_dependency())):
+async def get_compliance_checklist(name: str, user=Depends(get_current_user)):
     """Get the full compliance checklist for an industry module."""
     module = get_module(name)
     if not module:
@@ -102,7 +110,7 @@ async def get_compliance_checklist(name: str, user=Depends(_get_auth_dependency(
 
 
 @router.get('/{name}/document-types')
-async def get_document_types(name: str, user=Depends(_get_auth_dependency())):
+async def get_document_types(name: str, user=Depends(get_current_user)):
     """Get supported document types for an industry module."""
     module = get_module(name)
     if not module:
@@ -116,7 +124,7 @@ async def get_document_types(name: str, user=Depends(_get_auth_dependency())):
 
 
 @router.get('/{name}/prompts')
-async def get_industry_prompts(name: str, user=Depends(_get_auth_dependency())):
+async def get_industry_prompts(name: str, user=Depends(get_current_user)):
     """Get available specialized prompts for an industry module."""
     module = get_module(name)
     if not module:
@@ -134,7 +142,7 @@ async def get_industry_prompts(name: str, user=Depends(_get_auth_dependency())):
 
 @router.post('/{name}/validate-response')
 async def validate_response(name: str, req: ValidateResponseRequest,
-                            user=Depends(_get_auth_dependency())):
+                            user=Depends(get_current_user)):
     """
     Validate an AI-generated response against industry compliance rules.
     Checks for PII, classification leaks, missing disclaimers, etc.
@@ -152,7 +160,7 @@ async def validate_response(name: str, req: ValidateResponseRequest,
 
 @router.post('/{name}/fraud-check')
 async def fraud_check(name: str, req: FraudCheckRequest,
-                      user=Depends(_get_auth_dependency())):
+                      user=Depends(get_current_user)):
     """
     Run fraud detection analysis on a transaction.
     Only available for the 'banking' industry module.
@@ -179,21 +187,21 @@ async def fraud_check(name: str, req: FraudCheckRequest,
 
 
 @router.get('/banking/fraud-alerts')
-async def get_fraud_alerts(limit: int = 20, user=Depends(_get_auth_dependency())):
+async def get_fraud_alerts(limit: int = 20, user=Depends(get_current_user)):
     """Get recent fraud detection alerts."""
     summary = _fraud_engine.get_alert_summary(max_alerts=limit)
     return summary
 
 
 @router.get('/banking/fraud-report')
-async def get_fraud_daily_report(user=Depends(_get_auth_dependency())):
+async def get_fraud_daily_report(user=Depends(get_current_user)):
     """Get the daily fraud monitoring report."""
     report = _fraud_engine.get_daily_report()
     return report
 
 
 @router.post('/banking/fraud-demo')
-async def run_fraud_demo(count: int = 50, user=Depends(_get_auth_dependency())):
+async def run_fraud_demo(count: int = 50, user=Depends(get_current_user)):
     """
     Run fraud detection on demo transactions for testing/demonstration.
     Generates random transactions and analyzes them.
@@ -205,7 +213,7 @@ async def run_fraud_demo(count: int = 50, user=Depends(_get_auth_dependency())):
 
 @router.put('/banking/fraud-config')
 async def update_fraud_config(req: FraudConfigRequest,
-                              user=Depends(_get_auth_dependency())):
+                              user=Depends(get_current_user)):
     """Update fraud detection thresholds (admin only)."""
     global _fraud_engine
 
@@ -238,7 +246,7 @@ async def update_fraud_config(req: FraudConfigRequest,
 # ── Healthcare-specific routes ───────────────────────────────────────────────
 
 @router.post('/healthcare/anonymize')
-async def anonymize_text(text: str, user=Depends(_get_auth_dependency())):
+async def anonymize_text(text: str, user=Depends(get_current_user)):
     """Anonymize PHI in text (HIPAA compliance tool)."""
     module = get_module('healthcare')
     if not module:
@@ -251,7 +259,7 @@ async def anonymize_text(text: str, user=Depends(_get_auth_dependency())):
 # ── Defence-specific routes ──────────────────────────────────────────────────
 
 @router.post('/defence/classify')
-async def classify_document(text: str, user=Depends(_get_auth_dependency())):
+async def classify_document(text: str, user=Depends(get_current_user)):
     """Determine classification level of document content."""
     module = get_module('defence')
     if not module:
@@ -262,7 +270,7 @@ async def classify_document(text: str, user=Depends(_get_auth_dependency())):
 
 
 @router.post('/defence/redact')
-async def redact_classified(text: str, user=Depends(_get_auth_dependency())):
+async def redact_classified(text: str, user=Depends(get_current_user)):
     """Redact classified markers and sensitive content from text."""
     module = get_module('defence')
     if not module:

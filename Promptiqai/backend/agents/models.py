@@ -98,7 +98,7 @@ def create_agent(name: str, type: str, description: str, system_prompt: str,
             row = conn.execute(text("""
                 INSERT INTO agents (name, type, description, system_prompt, tools_config,
                                     model_config, created_by)
-                VALUES (:name, :type, :desc, :prompt, :tools::jsonb, :model::jsonb, :uid)
+                VALUES (:name, :type, :desc, :prompt, CAST(:tools AS jsonb), CAST(:model AS jsonb), :uid)
                 RETURNING id, name, type, description, system_prompt, tools_config,
                           model_config, created_by, created_at, updated_at, is_active,
                           run_count, last_run_at, last_run_status
@@ -128,7 +128,7 @@ def update_agent(agent_id: int, **kwargs) -> dict:
         params = {'id': agent_id}
         for k, v in updates.items():
             if k in ('tools_config', 'model_config'):
-                set_parts.append(f"{k} = :{k}::jsonb")
+                set_parts.append(f"{k} = CAST(:{k} AS jsonb)")
                 params[k] = json.dumps(v)
             else:
                 set_parts.append(f"{k} = :{k}")

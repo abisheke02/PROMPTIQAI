@@ -20,7 +20,8 @@ router = APIRouter(prefix='/workflows', tags=['Workflows'])
 # Import auth dependency
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from jose import jwt, JWTError
-from fastapi.security import OAuth2Password[REDACTED_TOKEN] = os.getenv('JWT_SECRET', 'change-me-in-production')
+from fastapi.security import OAuth2PasswordBearer
+SECRET_KEY = os.getenv('JWT_SECRET', 'change-me-in-production')
 ALGORITHM = os.getenv('JWT_ALGORITHM', 'HS256')
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='/auth/login')
 
