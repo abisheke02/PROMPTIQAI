@@ -13,6 +13,9 @@ import Insights  from './pages/Insights'
 import Agents    from './pages/Agents'
 import Workflows from './pages/Workflows'
 import Industries from './pages/Industries'
+import Identity  from './pages/Identity'
+import Operations from './pages/Operations'
+import TenantSettings from './pages/TenantSettings'
 
 function ProtectedRoute({ children, roles }) {
   const token = localStorage.getItem('token')
@@ -42,6 +45,9 @@ export default function App() {
           <Route path='/workflows' element={<ProtectedRoute roles={['manager','admin']}><Workflows /></ProtectedRoute>} />
           <Route path='/industries' element={<ProtectedRoute roles={['manager','admin']}><Industries /></ProtectedRoute>} />
           <Route path='/upload'    element={<ProtectedRoute roles={['manager','admin']}><Upload /></ProtectedRoute>} />
+          <Route path='/identity'  element={<ProtectedRoute roles={['admin']}><Identity /></ProtectedRoute>} />
+          <Route path='/operations' element={<ProtectedRoute roles={['admin','manager']}><Operations /></ProtectedRoute>} />
+          <Route path='/tenant'    element={<ProtectedRoute roles={['admin']}><TenantSettings /></ProtectedRoute>} />
           <Route path='/users'     element={<ProtectedRoute roles={['admin']}><Users /></ProtectedRoute>} />
           <Route path='/settings'  element={<ProtectedRoute roles={['admin']}><Settings /></ProtectedRoute>} />
         </Routes>

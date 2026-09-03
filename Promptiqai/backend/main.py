@@ -20,6 +20,10 @@ from db.audit import (
 from agents.router import router as agents_router
 from workflows.router import router as workflows_router
 from industries.router import router as industries_router
+from tenants.router import router as tenants_router
+from auth.router import router as sso_router
+from identity.router import router as identity_router
+from operations.router import router as operations_router
 
 from rag.pipeline import rag_query
 from rag.agent   import agentic_query
@@ -45,6 +49,10 @@ app.add_middleware(
 app.include_router(agents_router)
 app.include_router(workflows_router)
 app.include_router(industries_router)
+app.include_router(tenants_router)
+app.include_router(sso_router)
+app.include_router(identity_router)
+app.include_router(operations_router)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='/auth/login')
 
@@ -82,6 +90,13 @@ async def startup():
     seed_preset_agents()
     init_workflows_db()
     load_all_schedules()
+    # Phase 5: Start operations metrics collector
+    try:
+        from operations.collector import start_collector
+        start_collector()
+        print('[startup] Operations metrics collector started')
+    except Exception as e:
+        print(f'[startup] Metrics collector failed to start: {e}')
     # Pre-load both models into Ollama so no cold-start on first query
     import threading
     def _warmup():
