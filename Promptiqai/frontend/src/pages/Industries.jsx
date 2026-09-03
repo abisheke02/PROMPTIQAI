@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import Layout from '../components/Layout';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8010';
 
 const INDUSTRY_ICONS = {
   healthcare: '🏥',
@@ -87,13 +88,16 @@ export default function Industries() {
 
   if (loading) {
     return (
+      <Layout>
       <div className="flex items-center justify-center h-64">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
       </div>
+      </Layout>
     );
   }
 
   return (
+    <Layout>
     <div className="p-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="mb-8">
@@ -327,5 +331,6 @@ export default function Industries() {
         )}
       </div>
     </div>
+    </Layout>
   );
 }

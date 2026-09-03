@@ -183,7 +183,7 @@ function RunModal({ open, agent, onClose }) {
     setResult(null)
     const token = localStorage.getItem('token')
     try {
-      const res = await fetch(`http://localhost:8000/agents/${agent.id}/run`, {
+      const res = await fetch(`http://localhost:8010/agents/${agent.id}/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ input })
@@ -263,7 +263,7 @@ export default function Agents() {
   const fetchAgents = async () => {
     const token = localStorage.getItem('token')
     try {
-      const res = await fetch('http://localhost:8000/agents', {
+      const res = await fetch('http://localhost:8010/agents', {
         headers: { Authorization: `Bearer ${token}` }
       })
       const data = await res.json()
@@ -279,7 +279,7 @@ export default function Agents() {
   const handleCreate = async (form) => {
     const token = localStorage.getItem('token')
     try {
-      await fetch('http://localhost:8000/agents', {
+      await fetch('http://localhost:8010/agents', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form)
@@ -295,7 +295,7 @@ export default function Agents() {
     if (!confirm(`Delete agent "${agent.name}"?`)) return
     const token = localStorage.getItem('token')
     try {
-      await fetch(`http://localhost:8000/agents/${agent.id}`, {
+      await fetch(`http://localhost:8010/agents/${agent.id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       })

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import Layout from '../components/Layout';
 
-const API = 'http://localhost:8000';
+const API = 'http://localhost:8010';
 
 export default function Identity() {
   const [users, setUsers] = useState([]);
@@ -120,6 +121,7 @@ export default function Identity() {
   };
 
   return (
+    <Layout>
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <div>
@@ -327,5 +329,6 @@ export default function Identity() {
         </div>
       )}
     </div>
+    </Layout>
   );
 }

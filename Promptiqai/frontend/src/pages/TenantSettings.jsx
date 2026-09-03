@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import Layout from '../components/Layout';
 
-const API = 'http://localhost:8000';
+const API = 'http://localhost:8010';
 
 export default function TenantSettings() {
   const [tenants, setTenants] = useState([]);
@@ -75,6 +76,7 @@ export default function TenantSettings() {
   const planColors = { free: '#6b7280', pro: '#6366f1', enterprise: '#f59e0b' };
 
   return (
+    <Layout>
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <div>
@@ -285,5 +287,6 @@ export default function TenantSettings() {
         </div>
       )}
     </div>
+    </Layout>
   );
 }

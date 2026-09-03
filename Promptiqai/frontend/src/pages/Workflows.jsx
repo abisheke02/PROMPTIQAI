@@ -193,7 +193,7 @@ function HistoryModal({ open, workflow, onClose }) {
   useEffect(() => {
     if (!open || !workflow) return
     const token = localStorage.getItem('token')
-    fetch(`http://localhost:8000/workflows/${workflow.id}/executions`, {
+    fetch(`http://localhost:8010/workflows/${workflow.id}/executions`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(r => r.json())
@@ -249,8 +249,8 @@ export default function Workflows() {
     const token = localStorage.getItem('token')
     try {
       const [wfRes, agRes] = await Promise.all([
-        fetch('http://localhost:8000/workflows', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('http://localhost:8000/agents', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('http://localhost:8010/workflows', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('http://localhost:8010/agents', { headers: { Authorization: `Bearer ${token}` } }),
       ])
       const wfData = await wfRes.json()
       const agData = await agRes.json()
@@ -267,7 +267,7 @@ export default function Workflows() {
   const handleCreate = async (form) => {
     const token = localStorage.getItem('token')
     try {
-      await fetch('http://localhost:8000/workflows', {
+      await fetch('http://localhost:8010/workflows', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(form)
@@ -282,7 +282,7 @@ export default function Workflows() {
   const handleExecute = async (workflow) => {
     const token = localStorage.getItem('token')
     try {
-      const res = await fetch(`http://localhost:8000/workflows/${workflow.id}/execute`, {
+      const res = await fetch(`http://localhost:8010/workflows/${workflow.id}/execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ input: '' })
@@ -299,7 +299,7 @@ export default function Workflows() {
     if (!confirm(`Delete workflow "${workflow.name}"?`)) return
     const token = localStorage.getItem('token')
     try {
-      await fetch(`http://localhost:8000/workflows/${workflow.id}`, {
+      await fetch(`http://localhost:8010/workflows/${workflow.id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       })

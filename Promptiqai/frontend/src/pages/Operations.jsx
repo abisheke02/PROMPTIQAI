@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import Layout from '../components/Layout';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8010';
 
 export default function Operations() {
   const [health, setHealth] = useState(null);
@@ -50,6 +51,7 @@ export default function Operations() {
   const services = health?.services || {};
 
   return (
+    <Layout>
     <div style={{ padding: '24px', color: '#e2e8f0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <h1 style={{ fontSize: '22px', margin: 0 }}>⚙️ Operations Monitoring</h1>
@@ -140,6 +142,7 @@ export default function Operations() {
         </div>
       )}
     </div>
+    </Layout>
   );
 }
 
