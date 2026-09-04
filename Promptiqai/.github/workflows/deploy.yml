@@ -16,6 +16,23 @@ jobs:
   test:
     name: Lint & Test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: demo123
+          POSTGRES_DB: promptiq
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_URL: postgresql://admin:demo123@localhost:5432/promptiq
+      JWT_SECRET: ci-test-secret-not-for-production
+      ENCRYPTION_KEY: zQqF8y3sKm7nQe2xVjT5wL9pR1cA4dH6uY0iO3bN7fk=
     steps:
       - uses: actions/checkout@v4
 
@@ -26,10 +43,18 @@ jobs:
       - name: Install backend deps
         run: pip install -r Promptiqai/backend/requirements.txt
 
+      - name: Apply database schema
+        run: |
+          export PGPASSWORD=demo123
+          psql -h localhost -U admin -d promptiq -f Promptiqai/backend/db/init.sql
+          for f in Promptiqai/backend/db/migrations/*.sql; do
+            psql -h localhost -U admin -d promptiq -f "$f" || true
+          done
+
       - name: Run backend tests
         run: |
           cd Promptiqai/backend
-          python -m pytest tests/ -v --tb=short || echo "No tests yet"
+          python -m pytest tests/ -v --tb=short
 
       - name: Set up Node
         uses: actions/setup-node@v4
