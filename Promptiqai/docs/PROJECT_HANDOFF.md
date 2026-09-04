@@ -4,7 +4,7 @@
 
 Shareable dossier: https://claude.ai/code/artifact/f8401418-9309-484e-990d-24f2c7bbe38a
 
-Last updated: September 2026 (competitor section deepened with cited pain points)
+Last updated: September 2026 (added ranked gap list; roadmap restructured as defense-then-offense)
 
 ---
 
@@ -12,7 +12,21 @@ Last updated: September 2026 (competitor section deepened with cited pain points
 
 A fully on-premise, air-gapped RAG platform for regulated industries (banking, healthcare, pharma, defence). Llama3 + embeddings run locally via Ollama, vector search runs on a local Elasticsearch index, every query is logged to a local Postgres audit trail. No external API calls anywhere in the query path.
 
-## 2. Competitive landscape
+## 2. Our gaps, ranked by risk
+
+What would actually sink a real pilot, in the order a prospect's technical reviewer would find them. **Rule: close these before spending effort on Section 4's market-capture moves** — a pitch built on a competitor's weakness collapses the moment a prospect's own security review finds one of ours.
+
+| # | Gap | Why it matters | Severity |
+|---|---|---|---|
+| 1 | Secrets stored in plaintext | Databricks/SSO tokens unencrypted in Postgres `settings`; JWT secret is a hardcoded dev placeholder — the first thing any security review checks | Critical |
+| 2 | Zero automated test coverage | Cost us ~15 real bugs this session alone (circular imports, corrupted connection strings, silently-failing SQL bind syntax, un-applied migrations) | Critical |
+| 3 | Single-node Elasticsearch | Currently "yellow" cluster health (unassigned replica) — fine for demo, not for an uptime commitment | High |
+| 4 | Narrow connector library | Databricks/Jira/HRMS only vs. Onyx's 40+; no S3 or generic DB connector yet | Medium |
+| 5 | No reference customer | Every claim here is unproven in a live deployment — only fixed by closing 1–4, then landing a pilot | Structural |
+| 6 | No compliance certification | No SOC2/ISO27001 attestation; IBM/Microsoft lean on exactly this in regulated-industry sales | Structural |
+| 7 | No pricing/packaging model | Blocks sales conversations even once the product itself is ready | Business |
+
+## 3. Competitive landscape
 
 Full per-competitor breakdown (best-at / pain points / structural gap / counter-move) lives in the dossier artifact — this is the condensed version.
 
@@ -29,7 +43,7 @@ Full per-competitor breakdown (best-at / pain points / structural gap / counter-
 
 **The gap none of them close:** cloud-native tools can't clear data-residency requirements; the genuinely on-prem ones ship zero regulatory-compliance content. EnterpriseIQ is the only one with both air-gapped deployment *and* working compliance/fraud-detection features today.
 
-## 3. Feature scope (grounded in actual code, not the pitch)
+## 4. Feature scope (grounded in actual code, not the pitch)
 
 **Core retrieval & chat** — Shipped: RAG chat with citations, Databricks sync, PDF upload, Jira/HRMS connectors. Planned: S3 connector, generic internal DB connector.
 
@@ -39,7 +53,7 @@ Full per-competitor breakdown (best-at / pain points / structural gap / counter-
 
 **Platform & admin** — Shipped: RBAC (analyst/manager/admin), audit log with CSV export, multi-tenant workspaces + per-tenant SSO, identity management (bulk import, groups), operations monitoring (health/metrics/alerts). **Gaps**: secrets stored in plaintext, hardcoded dev JWT secret, zero automated tests, single-node Elasticsearch.
 
-## 4. Where to crack the market (priority order)
+## 5. Where to crack the market (priority order — offense, comes after Section 2's gaps are closed)
 
 1. **Ride the 2026 Indian regulatory tailwind** — RBI's FREE AI Framework (7 Sutras), the July 2026 Cybersecurity Technology Risk Resilience Assurance Framework, and SEBI's August 2026 Cyber Suraksha Portal are brand new. First-mover on explicit framework mapping is a real timing window.
 2. **Target the segment incumbents price out** — mid-size NBFCs/regional banks/insurers who can't justify IBM's or Copilot's pricing and need real data residency.
@@ -47,27 +61,29 @@ Full per-competitor breakdown (best-at / pain points / structural gap / counter-
 4. **Undercut total cost of ownership** — CPU-only inference, open-weight models, no per-seat tax.
 5. **Sell the platform, not one deployment** — multi-tenant + per-tenant SSO lets one install serve multiple regulated clients.
 
-## 5. Roadmap
+## 6. Roadmap — defense, then offense
 
 **Shipped (Phases 1–5):** core RAG/chat/RBAC/audit (1–2) → agents/workflows/tools (3) → industry modules/fraud detection (4) → multi-tenant/SSO/identity/operations (5). This session: rebrand to EnterpriseIQ, native (non-Docker) deployment, sidebar nav redesign, ~15 backend bugs fixed in the Phase 5 modules.
 
-**Immediate (0–2 weeks):**
-- [ ] Encrypt Databricks/SSO secrets at rest; replace hardcoded dev JWT secret
-- [ ] Automated tests for Agents, Workflows, Tenants, Identity, Operations (currently zero)
-- [ ] S3 connector + generic internal DB connector
+### 🛡️ Phase 0 — Defense: close our own gaps first (0–2 months)
+
+Do this before anything customer-facing. Each item closes a numbered gap from Section 2.
+
+- [ ] Encrypt Databricks/SSO secrets at rest; replace hardcoded dev JWT secret — *closes Gap 1*
+- [ ] Automated tests for Agents, Workflows, Tenants, Identity, Operations — *closes Gap 2*
+- [ ] S3 connector + generic internal DB connector — *starts closing Gap 4*
 - [ ] Refresh remaining docs still describing the old Docker-only setup
-
-**Near-term (1–2 months):**
-- [ ] Production-harden Elasticsearch (currently single-node, yellow status)
+- [ ] Production-harden Elasticsearch (currently single-node, yellow status) — *closes Gap 3*
 - [ ] Connector parity push toward Onyx's 40+ (Slack, Confluence, SharePoint, Drive)
-- [ ] Formalize pricing/packaging model
+- [ ] Formalize pricing/packaging model — *closes Gap 7*
 
-**Mid-term (3–6 months):**
-- [ ] RBI FREE AI Framework compliance-mapping report generator
-- [ ] Land one reference pilot (mid-size NBFC or regional insurer)
-- [ ] SOC2 Type 1 readiness
+### ⚔️ Phase 1 — Offense: only after Phase 0, go exploit Section 5's market-capture moves (3–6 months)
 
-## 6. Session handoff — technical state
+- [ ] RBI FREE AI Framework compliance-mapping report generator — *Strategy 1, the first-mover window*
+- [ ] Land one reference pilot (mid-size NBFC or regional insurer) — *the only real fix for Gap 5*
+- [ ] Begin SOC2 Type 1 readiness — *closes Gap 6; slow-moving, start in parallel not after*
+
+## 7. Session handoff — technical state
 
 | Service | Address |
 |---|---|
@@ -87,4 +103,4 @@ Full per-competitor breakdown (best-at / pain points / structural gap / counter-
 - `:param::jsonb` bind syntax silently fails in SQLAlchemy's `text()` — this is why preset agents never seeded. Fixed with `CAST(:param AS jsonb)` in `agents/models.py`, `agents/presets.py`, `workflows/models.py`.
 - `db/migrations/add_phase5_tables.sql` and `add_phase5a_tables.sql` were never applied to the database — `/tenants`, `/identity/users`, `/operations/*` all 500'd until run. Also fixed a migration bug referencing a non-existent `audit_queries` table (actual: `audit_log`) with the wrong `tenant_id` column type (`INTEGER` vs. the actual `TEXT`/UUID `tenants.id`).
 
-**Pick up here next:** the Immediate roadmap row above — security hardening and test coverage are the two items most likely to block a real customer pilot.
+**Pick up here next:** Phase 0 in Section 6 — security hardening and test coverage are the two items most likely to block a real customer pilot. Do not start Phase 1 (go-to-market) work before Phase 0 is done.
