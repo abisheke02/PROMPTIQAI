@@ -278,7 +278,11 @@ def _es(method, path, body=None):
 def _ensure_index():
     r = _req.get(f'{ES_URL}/{INDEX}', timeout=5)
     if r.status_code == 404:
-        _es('PUT', INDEX, {'settings': {'number_of_shards': 2, 'number_of_replicas': 1},
+        # number_of_replicas: 0 — single-node deployment; a replica can never be
+        # assigned to the same node as its primary, so requesting one just leaves
+        # the cluster permanently (and misleadingly) "yellow". Raise this once a
+        # real multi-node cluster exists.
+        _es('PUT', INDEX, {'settings': {'number_of_shards': 2, 'number_of_replicas': 0},
             'mappings': {'properties': {
                 'content':    {'type': 'text'},
                 'vector':     {'type': 'dense_vector', 'dims': 768, 'index': True, 'similarity': 'cosine'},
