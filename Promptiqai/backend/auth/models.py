@@ -3,9 +3,12 @@ SSO Configuration Database Models.
 Stores OIDC/SAML settings per tenant for enterprise identity provider integration.
 """
 
-import os, json
+import os, json, sys
 from datetime import datetime
 from sqlalchemy import create_engine, text
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from crypto_utils import encrypt_value, decrypt_value
 
 DB_URL = os.getenv('DB_URL', 'postgresql://admin:demo123@localhost:5432/promptiq')
 _engine = create_engine(DB_URL)
@@ -19,6 +22,7 @@ def save_sso_config(tenant_id: int, provider: str, client_id: str,
     """Save or update SSO configuration for a tenant."""
     # Check if config exists
     existing = get_sso_config(tenant_id)
+    client_secret = encrypt_value(client_secret)
 
     with _engine.connect() as conn:
         if existing:
@@ -84,6 +88,8 @@ def get_sso_config_with_secret(tenant_id: int) -> dict:
         if row:
             d = dict(row)
             d['attribute_mapping'] = json.loads(d['attribute_mapping']) if d['attribute_mapping'] else {}
+            if d.get('client_secret'):
+                d['client_secret'] = decrypt_value(d['client_secret'])
             return d
         return None
 

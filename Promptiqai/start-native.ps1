@@ -12,6 +12,16 @@ Get-Content (Join-Path $root '.env') | ForEach-Object {
     [System.Environment]::SetEnvironmentVariable($name.Trim(), $value.Trim())
 }
 
+function Stop-Port($port, $label) {
+    $conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+    if (-not $conns) { return }
+    $conns | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object {
+        Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue
+        Write-Host "  Stopped stale $label (port $port, pid $_)." -ForegroundColor Yellow
+    }
+    Start-Sleep -Seconds 1
+}
+
 function Wait-Http($url, $label, $timeoutSec = 90) {
     $deadline = (Get-Date).AddSeconds($timeoutSec)
     while ((Get-Date) -lt $deadline) {
@@ -31,17 +41,20 @@ Start-Sleep -Seconds 2
 
 # --- 2. Elasticsearch ---
 Write-Host "Starting Elasticsearch..." -ForegroundColor Cyan
+Stop-Port 9200 "Elasticsearch"
 Start-Process -WindowStyle Minimized -FilePath "$env:ES_HOME\bin\elasticsearch.bat"
 Wait-Http "http://localhost:9200/_cluster/health" "Elasticsearch" 120
 
 # --- 3. Backend ---
 Write-Host "Starting backend on port $env:BACKEND_PORT..." -ForegroundColor Cyan
+Stop-Port $env:BACKEND_PORT "Backend"
 Start-Process -WindowStyle Minimized -WorkingDirectory "$root\backend" -FilePath "$root\backend\venv\Scripts\python.exe" `
     -ArgumentList "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "$env:BACKEND_PORT"
 Wait-Http "http://localhost:$env:BACKEND_PORT/health" "Backend"
 
 # --- 4. Frontend ---
 Write-Host "Starting frontend on port $env:FRONTEND_PORT..." -ForegroundColor Cyan
+Stop-Port $env:FRONTEND_PORT "Frontend"
 Start-Process -WindowStyle Minimized -WorkingDirectory "$root\frontend" -FilePath "cmd.exe" `
     -ArgumentList "/c", "npx vite --port $env:FRONTEND_PORT --host"
 Wait-Http "http://localhost:$env:FRONTEND_PORT" "Frontend"

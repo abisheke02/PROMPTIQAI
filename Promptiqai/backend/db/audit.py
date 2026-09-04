@@ -1,6 +1,10 @@
-import os
+import os, json
 from sqlalchemy import create_engine, text
 import bcrypt
+from crypto_utils import encrypt_value, decrypt_value
+
+# Settings keys holding real credentials — encrypted at rest, decrypted on read.
+SENSITIVE_SETTINGS_KEYS = {'databricks_token', 's3_access_key', 's3_secret_key'}
 
 _engine = None
 
@@ -148,7 +152,17 @@ def get_settings() -> dict:
     try:
         with engine.connect() as conn:
             rows = conn.execute(text("SELECT key, value FROM settings")).fetchall()
-            return {r[0]: r[1] for r in rows}
+            result = {}
+            for k, v in rows:
+                val = decrypt_value(v) if k in SENSITIVE_SETTINGS_KEYS else v
+                # Non-string settings (e.g. db_sources, a list of dicts) are stored
+                # as JSON — parse them back; plain strings just fail the parse
+                # and pass through unchanged.
+                try:
+                    result[k] = json.loads(val)
+                except (json.JSONDecodeError, TypeError):
+                    result[k] = val
+            return result
     except Exception as e:
         print(f'[db] get_settings error: {e}')
         return {}
@@ -158,10 +172,13 @@ def save_settings(data: dict):
     try:
         with engine.connect() as conn:
             for k, v in data.items():
+                val = v if isinstance(v, str) else json.dumps(v)
+                if k in SENSITIVE_SETTINGS_KEYS and val:
+                    val = encrypt_value(val)
                 conn.execute(text("""
                     INSERT INTO settings (key, value) VALUES (:k, :v)
                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
-                """), {'k': k, 'v': str(v)})
+                """), {'k': k, 'v': val})
             conn.commit()
         return True
     except Exception as e:
