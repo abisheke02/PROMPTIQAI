@@ -15,9 +15,11 @@ from .pharma import PharmaModule
 from .defence import DefenceModule
 from .banking import BankingModule
 from .fraud_detection import FraudDetectionEngine
+from .rbi_free_ai import generate_compliance_report, generate_compliance_summary
 
 __all__ = [
     'IndustryModule', 'get_module', 'list_modules',
     'HealthcareModule', 'PharmaModule', 'DefenceModule', 'BankingModule',
     'FraudDetectionEngine',
+    'generate_compliance_report', 'generate_compliance_summary',
 ]

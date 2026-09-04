@@ -5,6 +5,7 @@ compliance checking, and fraud detection.
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
+from fastapi.responses import Response
 from pydantic import BaseModel
 from typing import Optional, Dict, List
 
@@ -12,6 +13,7 @@ from .base import get_module, list_modules, init_all_modules
 from .fraud_detection import FraudDetectionEngine
 
 import os
+from io import BytesIO
 from jose import jwt, JWTError
 
 router = APIRouter(prefix='/industries', tags=['Industries'])
@@ -34,6 +36,74 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
         return {'id': int(payload['sub']), 'email': payload['email'], 'role': payload['role']}
     except JWTError:
         raise HTTPException(status_code=401, detail='Invalid or expired token')
+
+
+# ── RBI FREE AI Framework routes (must be before /{name} catch-all) ──────
+
+@router.get('/banking/free-ai-report')
+async def get_free_ai_report(
+    customer_name: str = 'Your Organisation',
+    user=Depends(get_current_user),
+):
+    """
+    Generate the full RBI FREE AI Framework compliance mapping report.
+    Returns detailed per-sutra analysis with evidence, gaps, and remediations.
+    """
+    from .rbi_free_ai import generate_compliance_report
+    report = generate_compliance_report(customer_name)
+    return report
+
+
+@router.get('/banking/free-ai-summary')
+async def get_free_ai_summary(user=Depends(get_current_user)):
+    """
+    Quick compliance score overview for dashboard widgets.
+    Returns overall score + per-sutra scores.
+    """
+    from .rbi_free_ai import generate_compliance_summary
+    return generate_compliance_summary()
+
+
+@router.get('/banking/free-ai-pdf')
+async def download_free_ai_pdf(
+    customer_name: str = 'Your Organisation',
+    user=Depends(get_current_user),
+):
+    """
+    Download the RBI FREE AI Framework compliance report as a branded PDF.
+    Includes cover page, executive summary, per-sutra analysis,
+    gap analysis, and remediation roadmap.
+    """
+    from .rbi_free_ai import generate_compliance_pdf
+    try:
+        pdf_bytes = generate_compliance_pdf(customer_name)
+    except ImportError as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f'PDF generation dependency missing: {str(e)}. Install reportlab.',
+        )
+    return Response(
+        content=pdf_bytes,
+        media_type='application/pdf',
+        headers={
+            'Content-Disposition': (
+                'attachment; '
+                'filename=EnterpriseIQ_RBI_FREE_AI_Compliance_Report.pdf'
+            ),
+        },
+    )
+
+
+@router.get('/banking/free-ai-gaps')
+async def get_free_ai_gaps(user=Depends(get_current_user)):
+    """Get only the gap analysis and remediation roadmap."""
+    from .rbi_free_ai import generate_compliance_report
+    report = generate_compliance_report()
+    return {
+        'gaps': report['gaps'],
+        'remediations': report['remediations'],
+        'overall_score': report['overall_score'],
+    }
 
 
 # ── Schemas ──────────────────────────────────────────────────────────────────

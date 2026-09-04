@@ -1,7 +1,10 @@
 import os, io, json, time as _time
+from typing import Optional, Dict
 
 from connectors.jira  import get_jira
 from connectors.hrms  import get_hrms, get_leave_report_demo, get_headcount_demo, DEMO_LEAVE_DATA, DEMO_HEADCOUNT
+from connectors.s3    import get_s3, reload_s3_from_settings
+from connectors.generic_db import get_generic_db, reload_generic_db, build_connection_string, DB_TYPES
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -235,11 +238,16 @@ async def stats(user=Depends(get_current_user)):
         ollama_status, ollama_models = 'unreachable', []
 
     db_host = os.getenv('DATABRICKS_HOST', '')
+
+    # S3 status
+    s3 = reload_s3_from_settings()
+    s3_status_val = 'configured' if s3.configured else 'not_configured'
+
     return {
         **db_stats,
         'docs_indexed': es_count,
         'services': {
-            'elasticsearch': es_status,
+            'elasticsearch': es_status,            's3': s3_status_val,
             'ollama': ollama_status,
             'postgres': 'healthy',
             'databricks': 'configured' if (db_host and 'your-workspace' not in db_host) else 'demo_mode',
@@ -437,6 +445,272 @@ async def sync(user=Depends(require_admin_or_manager)):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+# ── S3 Connector Endpoints ───────────────────────────────────────────────────
+
+class S3ConfigRequest(BaseModel):
+    s3_bucket: str
+    s3_region: str = 'ap-south-1'
+    s3_prefix: str = ''
+    s3_access_key: str = ''
+    s3_secret_key: str = ''
+    s3_endpoint_url: str = ''    # For MinIO/Ceph
+
+
+@app.get('/s3/status')
+async def s3_status(user=Depends(require_admin)):
+    """Test S3 connection and show bucket summary."""
+    s3 = reload_s3_from_settings()
+    return s3.test_connection()
+
+
+@app.get('/s3/files')
+async def s3_files(
+    prefix: str = None,
+    file_type: str = None,
+    user=Depends(require_admin),
+):
+    """List files in the configured S3 bucket."""
+    s3 = reload_s3_from_settings()
+    if not s3.configured:
+        return {'error': 'S3 not configured', 'files': [], 'count': 0}
+    types = [file_type] if file_type else None
+    try:
+        files = s3.list_objects(prefix=prefix, file_types=types)
+        return {
+            'files': files,
+            'count': len(files),
+            'bucket': s3.bucket,
+            'prefix': s3.prefix or '(root)',
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post('/s3/sync')
+async def s3_sync(incremental: bool = True, user=Depends(require_admin_or_manager)):
+    """
+    Sync documents from S3 into the knowledge base.
+    Set incremental=false for a full re-sync.
+    """
+    s3 = reload_s3_from_settings()
+    if not s3.configured:
+        raise HTTPException(status_code=400, detail='S3 not configured — set bucket in Settings')
+    try:
+        result = s3.sync_to_index(incremental=incremental)
+        if result.get('status') == 'error':
+            raise HTTPException(status_code=500, detail=result.get('error', 'Sync failed'))
+        return result
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.delete('/s3/documents')
+async def s3_delete_indexed(user=Depends(require_admin)):
+    """Delete all S3-sourced documents from the Elasticsearch index."""
+    s3 = reload_s3_from_settings()
+    return s3.delete_indexed_documents()
+
+
+@app.post('/s3/config')
+async def s3_save_config(req: S3ConfigRequest, user=Depends(require_admin)):
+    """
+    Save S3 configuration to the settings table.
+    This persists the config so it survives server restarts.
+    """
+    settings = get_settings()
+    settings['s3_bucket'] = req.s3_bucket
+    settings['s3_region'] = req.s3_region
+    settings['s3_prefix'] = req.s3_prefix
+    settings['s3_access_key'] = req.s3_access_key
+    settings['s3_secret_key'] = req.s3_secret_key
+    settings['s3_endpoint_url'] = req.s3_endpoint_url
+    save_settings(settings)
+
+    # Reload connector with new config
+    s3 = reload_s3_from_settings()
+    test_result = s3.test_connection()
+
+    return {
+        'status': 'saved',
+        'connection_test': test_result,
+    }
+
+
+@app.get('/s3/config')
+async def s3_get_config(user=Depends(require_admin)):
+    """Get current S3 configuration (keys masked)."""
+    settings = get_settings()
+    return {
+        's3_bucket': settings.get('s3_bucket', ''),
+        's3_region': settings.get('s3_region', 'ap-south-1'),
+        's3_prefix': settings.get('s3_prefix', ''),
+        's3_access_key': '***' + settings.get('s3_access_key', '')[-4:] if settings.get('s3_access_key') else '',
+        's3_secret_key': '***' if settings.get('s3_secret_key') else '',
+        's3_endpoint_url': settings.get('s3_endpoint_url', ''),
+    }
+
+# ── Generic Database Connector Endpoints ─────────────────────────────────────
+
+class DBSourceCreateRequest(BaseModel):
+    name: str                              # unique label, e.g. "policy_db"
+    db_type: str = ''                      # postgresql/mysql/mssql/oracle/sqlite
+    host: str = ''
+    port: int = 0
+    database: str = ''
+    username: str = ''
+    password: str = ''
+    extra_params: str = ''
+    connection_string: str = ''            # raw SQLAlchemy URL (overrides above)
+    query: str                             # SELECT statement
+    column_map: Optional[Dict] = None      # {"id":"doc_id", "content":"body"}
+    description: str = ''
+
+class DBSourceUpdateRequest(BaseModel):
+    db_type: str = ''
+    host: str = ''
+    port: int = 0
+    database: str = ''
+    username: str = ''
+    password: str = ''
+    extra_params: str = ''
+    connection_string: str = ''
+    query: str = ''
+    column_map: Optional[Dict] = None
+    description: str = ''
+
+
+@app.get('/db-sources/types')
+async def db_source_types(user=Depends(require_admin)):
+    """List supported database types with default ports."""
+    return {
+        'types': [
+            {'key': k, 'label': v['label'], 'default_port': v['port']}
+            for k, v in DB_TYPES.items()
+        ],
+    }
+
+
+@app.get('/db-sources')
+async def list_db_sources(user=Depends(require_admin)):
+    """List all configured database sources (connection strings masked)."""
+    db = get_generic_db()
+    return {'sources': db.list_sources(), 'count': len(db.sources)}
+
+
+@app.post('/db-sources')
+async def add_db_source(req: DBSourceCreateRequest, user=Depends(require_admin)):
+    """
+    Register a new database source.
+    Pass either discrete fields (db_type/host/port/etc.) or a raw connection_string.
+    Discrete fields take priority — the frontend constructs the connection string for the user.
+    """
+    # Build connection string from discrete fields or use raw
+    if req.db_type and req.host and req.database:
+        try:
+            conn_str = build_connection_string(
+                db_type=req.db_type,
+                host=req.host,
+                port=req.port or DB_TYPES.get(req.db_type, {}).get('port', 5432),
+                database=req.database,
+                username=req.username,
+                password=req.password,
+                extra_params=req.extra_params,
+            )
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+    elif req.connection_string:
+        conn_str = req.connection_string
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail='Provide either (db_type + host + database) or a raw connection_string',
+        )
+
+    db = get_generic_db()
+    result = db.add_source(
+        name=req.name,
+        connection_string=conn_str,
+        query=req.query,
+        column_map=req.column_map,
+        description=req.description,
+    )
+    if result.get('status') == 'error':
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@app.put('/db-sources/{name}')
+async def update_db_source(name: str, req: DBSourceUpdateRequest, user=Depends(require_admin)):
+    """Update an existing database source."""
+    db = get_generic_db()
+
+    conn_str = None
+    if req.db_type and req.host and req.database:
+        conn_str = build_connection_string(
+            db_type=req.db_type, host=req.host,
+            port=req.port or DB_TYPES.get(req.db_type, {}).get('port', 5432),
+            database=req.database, username=req.username,
+            password=req.password, extra_params=req.extra_params,
+        )
+    elif req.connection_string:
+        conn_str = req.connection_string
+
+    result = db.update_source(
+        name=name,
+        connection_string=conn_str,
+        query=req.query or None,
+        column_map=req.column_map,
+        description=req.description if req.description else None,
+    )
+    if result.get('status') == 'error':
+        raise HTTPException(status_code=400, detail=result['error'])
+    return result
+
+
+@app.delete('/db-sources/{name}')
+async def remove_db_source(name: str, user=Depends(require_admin)):
+    """Remove a database source and close its connections."""
+    db = get_generic_db()
+    result = db.remove_source(name)
+    if result.get('status') == 'error':
+        raise HTTPException(status_code=404, detail=result['error'])
+    return result
+
+
+@app.post('/db-sources/{name}/test')
+async def test_db_source(name: str, user=Depends(require_admin)):
+    """Test connection and preview first 5 rows from the configured query."""
+    db = get_generic_db()
+    source = db.get_source(name)
+    if not source:
+        raise HTTPException(status_code=404, detail=f'Source "{name}" not found')
+    return source.test_connection()
+
+
+@app.post('/db-sources/{name}/sync')
+async def sync_db_source(name: str, incremental: bool = True, user=Depends(require_admin_or_manager)):
+    """Sync documents from a database source into the knowledge base."""
+    db = get_generic_db()
+    source = db.get_source(name)
+    if not source:
+        raise HTTPException(status_code=404, detail=f'Source "{name}" not found')
+    result = source.sync_to_index(incremental=incremental)
+    if result.get('status') == 'error':
+        raise HTTPException(status_code=500, detail=result.get('error', 'Sync failed'))
+    return result
+
+
+@app.delete('/db-sources/{name}/documents')
+async def delete_db_source_documents(name: str, user=Depends(require_admin)):
+    """Delete all documents from this source from the Elasticsearch index."""
+    db = get_generic_db()
+    source = db.get_source(name)
+    if not source:
+        raise HTTPException(status_code=404, detail=f'Source "{name}" not found')
+    return source.delete_indexed_documents()
 
 
 # ── Jira Endpoints ────────────────────────────────────────────────────────────
