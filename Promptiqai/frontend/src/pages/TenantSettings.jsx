@@ -4,6 +4,17 @@ import Layout from '../components/Layout';
 
 const API = 'http://localhost:8010';
 
+const PLAN_STYLES = {
+  free:       'bg-app-input text-app-muted',
+  pro:        'bg-blue-500/10 text-blue-500',
+  enterprise: 'bg-amber-500/10 text-amber-500',
+};
+
+const TABS = ['info', 'sso', 'members', 'usage'];
+
+const inputClass = 'w-full bg-app-input border border-app-border rounded-xl px-4 py-2.5 text-sm text-app-text focus:outline-none focus:ring-4 focus:ring-blue-600/5 focus:border-blue-600/50';
+const labelClass = 'text-[10px] font-bold text-app-muted uppercase tracking-widest mb-1.5 block';
+
 export default function TenantSettings() {
   const [tenants, setTenants] = useState([]);
   const [selectedTenant, setSelectedTenant] = useState(null);
@@ -49,7 +60,7 @@ export default function TenantSettings() {
 
   const handleCreateTenant = async () => {
     try {
-      const res = await axios.post(`${API}/tenants`, newTenant, { headers });
+      await axios.post(`${API}/tenants`, newTenant, { headers });
       setShowCreateTenant(false);
       setNewTenant({ name: '', slug: '', domain: '', plan: 'free', max_users: 10, max_documents: 1000 });
       fetchTenants();
@@ -73,220 +84,249 @@ export default function TenantSettings() {
     } catch (e) { alert('Failed to remove SSO'); }
   };
 
-  const planColors = { free: '#6b7280', pro: '#6366f1', enterprise: '#f59e0b' };
-
   return (
     <Layout>
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <div>
-          <h1 style={{ fontSize: '22px', fontWeight: 700, margin: 0 }}>🏢 Tenant Settings</h1>
-          <p style={{ color: '#9ca3af', fontSize: '13px', margin: '4px 0 0' }}>Multi-tenant workspace configuration & SSO</p>
-        </div>
-        <button onClick={() => setShowCreateTenant(true)} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600, fontSize: '13px' }}>
-          + New Tenant
-        </button>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '20px' }}>
-        {/* Tenant List */}
-        <div style={{ background: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '12px' }}>
-          <p style={{ color: '#9ca3af', fontSize: '11px', fontWeight: 600, margin: '0 0 8px', textTransform: 'uppercase' }}>Organizations</p>
-          {tenants.map((t) => (
-            <div
-              key={t.id}
-              onClick={() => selectTenant(t)}
-              style={{
-                padding: '10px 12px', borderRadius: '8px', cursor: 'pointer', marginBottom: '4px',
-                background: selectedTenant?.id === t.id ? '#1f2937' : 'transparent',
-                border: selectedTenant?.id === t.id ? '1px solid #374151' : '1px solid transparent',
-              }}
-            >
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#e5e7eb' }}>{t.name}</div>
-              <div style={{ fontSize: '11px', color: '#6b7280' }}>{t.slug} • <span style={{ color: planColors[t.plan] }}>{t.plan}</span></div>
-            </div>
-          ))}
-          {tenants.length === 0 && <p style={{ color: '#6b7280', fontSize: '12px', textAlign: 'center' }}>No tenants yet</p>}
-        </div>
-
-        {/* Tenant Detail */}
-        {selectedTenant ? (
+      <div className='max-w-6xl mx-auto px-6 py-8'>
+        <div className='flex items-center justify-between mb-8'>
           <div>
-            {/* Tabs */}
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
-              {['info', 'sso', 'members', 'usage'].map((t) => (
-                <button key={t} onClick={() => setTab(t)} style={{ padding: '6px 14px', borderRadius: '6px', border: 'none', background: tab === t ? '#6366f1' : '#1f2937', color: '#fff', cursor: 'pointer', fontSize: '12px', fontWeight: 500, textTransform: 'capitalize' }}>
-                  {t}
-                </button>
-              ))}
-            </div>
+            <h1 className='text-2xl font-bold text-app-text'>Tenant Settings</h1>
+            <p className='text-sm text-app-muted mt-1'>Multi-tenant workspace configuration & SSO</p>
+          </div>
+          <button
+            onClick={() => setShowCreateTenant(true)}
+            className='text-sm bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20'
+          >
+            + New Tenant
+          </button>
+        </div>
 
-            {/* Info Tab */}
-            {tab === 'info' && (
-              <div style={{ background: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '20px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#9ca3af', textTransform: 'uppercase', fontWeight: 600 }}>Name</label>
-                    <p style={{ color: '#e5e7eb', fontSize: '15px', margin: '4px 0 0' }}>{selectedTenant.name}</p>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#9ca3af', textTransform: 'uppercase', fontWeight: 600 }}>Slug</label>
-                    <p style={{ color: '#e5e7eb', fontSize: '15px', margin: '4px 0 0' }}>{selectedTenant.slug}</p>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#9ca3af', textTransform: 'uppercase', fontWeight: 600 }}>Domain</label>
-                    <p style={{ color: '#e5e7eb', fontSize: '15px', margin: '4px 0 0' }}>{selectedTenant.domain || '—'}</p>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#9ca3af', textTransform: 'uppercase', fontWeight: 600 }}>Plan</label>
-                    <p style={{ margin: '4px 0 0' }}>
-                      <span style={{ background: planColors[selectedTenant.plan], color: '#fff', padding: '3px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: 600 }}>
+        <div className='grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-5'>
+          {/* Tenant List */}
+          <div className='bg-app-card border border-app-border rounded-2xl p-3 h-fit'>
+            <p className='text-[10px] font-bold text-app-muted uppercase tracking-widest px-2 mb-2'>Organizations</p>
+            {tenants.map((t) => (
+              <div
+                key={t.id}
+                onClick={() => selectTenant(t)}
+                className={`px-3 py-2.5 rounded-xl cursor-pointer mb-1 border transition-all ${
+                  selectedTenant?.id === t.id ? 'bg-app-input border-app-border' : 'border-transparent hover:bg-app-input/60'
+                }`}
+              >
+                <div className='text-sm font-bold text-app-text'>{t.name}</div>
+                <div className='text-xs text-app-muted flex items-center gap-1.5 mt-0.5'>
+                  {t.slug}
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase ${PLAN_STYLES[t.plan] || PLAN_STYLES.free}`}>{t.plan}</span>
+                </div>
+              </div>
+            ))}
+            {tenants.length === 0 && <p className='text-xs text-app-muted text-center py-4'>No tenants yet</p>}
+          </div>
+
+          {/* Tenant Detail */}
+          {selectedTenant ? (
+            <div>
+              {/* Tabs */}
+              <div className='flex gap-2 mb-4'>
+                {TABS.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTab(t)}
+                    className={`text-xs px-4 py-1.5 rounded-lg font-bold capitalize transition-all ${
+                      tab === t ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'bg-app-input text-app-muted hover:text-app-text'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+
+              {/* Info Tab */}
+              {tab === 'info' && (
+                <div className='bg-app-card border border-app-border rounded-2xl p-6'>
+                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-5'>
+                    <Field label='Name'>{selectedTenant.name}</Field>
+                    <Field label='Slug'>{selectedTenant.slug}</Field>
+                    <Field label='Domain'>{selectedTenant.domain || '—'}</Field>
+                    <Field label='Plan'>
+                      <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase ${PLAN_STYLES[selectedTenant.plan] || PLAN_STYLES.free}`}>
                         {selectedTenant.plan?.toUpperCase()}
                       </span>
-                    </p>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#9ca3af', textTransform: 'uppercase', fontWeight: 600 }}>Status</label>
-                    <p style={{ margin: '4px 0 0' }}>
-                      <span style={{ color: selectedTenant.is_active ? '#10b981' : '#ef4444', fontWeight: 600, fontSize: '13px' }}>
-                        {selectedTenant.is_active ? '● Active' : '● Inactive'}
+                    </Field>
+                    <Field label='Status'>
+                      <span className={`text-sm font-bold flex items-center gap-1.5 ${selectedTenant.is_active ? 'text-green-500' : 'text-red-500'}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${selectedTenant.is_active ? 'bg-green-500' : 'bg-red-500'}`} />
+                        {selectedTenant.is_active ? 'Active' : 'Inactive'}
                       </span>
-                    </p>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#9ca3af', textTransform: 'uppercase', fontWeight: 600 }}>Created</label>
-                    <p style={{ color: '#e5e7eb', fontSize: '13px', margin: '4px 0 0' }}>{selectedTenant.created_at ? new Date(selectedTenant.created_at).toLocaleDateString() : '—'}</p>
+                    </Field>
+                    <Field label='Created'>{selectedTenant.created_at ? new Date(selectedTenant.created_at).toLocaleDateString() : '—'}</Field>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* SSO Tab */}
-            {tab === 'sso' && (
-              <div style={{ background: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '20px' }}>
-                <h3 style={{ margin: '0 0 16px', fontSize: '15px', color: '#e5e7eb' }}>🔑 Single Sign-On (SSO)</h3>
-                {ssoConfig?.configured ? (
-                  <div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
-                      <div style={{ background: '#1f2937', borderRadius: '8px', padding: '12px' }}>
-                        <div style={{ fontSize: '11px', color: '#9ca3af' }}>Provider</div>
-                        <div style={{ fontSize: '14px', color: '#e5e7eb', fontWeight: 600 }}>{ssoConfig.provider?.replace('_', ' ').toUpperCase()}</div>
-                      </div>
-                      <div style={{ background: '#1f2937', borderRadius: '8px', padding: '12px' }}>
-                        <div style={{ fontSize: '11px', color: '#9ca3af' }}>Status</div>
-                        <div style={{ fontSize: '14px', color: '#10b981', fontWeight: 600 }}>● Configured</div>
-                      </div>
-                    </div>
-                    <p style={{ fontSize: '12px', color: '#9ca3af' }}>Client ID: {ssoConfig.client_id}</p>
-                    <p style={{ fontSize: '12px', color: '#9ca3af' }}>Scopes: {ssoConfig.scopes}</p>
-                    <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
-                      <button onClick={() => setShowSSOForm(true)} style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #374151', background: '#1f2937', color: '#d1d5db', cursor: 'pointer', fontSize: '12px' }}>Reconfigure</button>
-                      <button onClick={handleRemoveSSO} style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #ef4444', background: 'transparent', color: '#ef4444', cursor: 'pointer', fontSize: '12px' }}>Remove SSO</button>
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ textAlign: 'center', padding: '24px' }}>
-                    <p style={{ color: '#6b7280', marginBottom: '12px' }}>SSO is not configured for this tenant</p>
-                    <button onClick={() => setShowSSOForm(true)} style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Configure SSO</button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Members Tab */}
-            {tab === 'members' && (
-              <div style={{ background: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '20px' }}>
-                <h3 style={{ margin: '0 0 16px', fontSize: '15px', color: '#e5e7eb' }}>👥 Members ({members.length})</h3>
-                {members.map((m) => (
-                  <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #1f2937' }}>
+              {/* SSO Tab */}
+              {tab === 'sso' && (
+                <div className='bg-app-card border border-app-border rounded-2xl p-6'>
+                  <h3 className='text-sm font-bold text-app-text uppercase tracking-widest mb-4'>Single Sign-On (SSO)</h3>
+                  {ssoConfig?.configured ? (
                     <div>
-                      <span style={{ color: '#e5e7eb', fontSize: '13px' }}>{m.email}</span>
-                    </div>
-                    <span style={{ background: '#374151', color: '#d1d5db', padding: '2px 8px', borderRadius: '10px', fontSize: '11px' }}>{m.role}</span>
-                  </div>
-                ))}
-                {members.length === 0 && <p style={{ color: '#6b7280', fontSize: '13px' }}>No members</p>}
-              </div>
-            )}
-
-            {/* Usage Tab */}
-            {tab === 'usage' && usage && (
-              <div style={{ background: '#111827', borderRadius: '12px', border: '1px solid #1f2937', padding: '20px' }}>
-                <h3 style={{ margin: '0 0 16px', fontSize: '15px', color: '#e5e7eb' }}>📊 Usage</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-                  {[
-                    { label: 'Users', current: usage.current_users, max: usage.max_users, color: '#6366f1' },
-                    { label: 'Documents', current: usage.current_documents, max: usage.max_documents, color: '#10b981' },
-                    { label: 'Queries Today', current: usage.queries_today, max: usage.max_queries_per_day, color: '#f59e0b' },
-                  ].map((item) => (
-                    <div key={item.label} style={{ background: '#1f2937', borderRadius: '8px', padding: '14px' }}>
-                      <div style={{ fontSize: '11px', color: '#9ca3af', marginBottom: '8px' }}>{item.label}</div>
-                      <div style={{ fontSize: '18px', fontWeight: 700, color: item.color }}>{item.current} <span style={{ fontSize: '12px', color: '#6b7280' }}>/ {item.max}</span></div>
-                      <div style={{ marginTop: '8px', background: '#374151', borderRadius: '4px', height: '6px', overflow: 'hidden' }}>
-                        <div style={{ width: `${Math.min((item.current / item.max) * 100, 100)}%`, height: '100%', background: item.color, borderRadius: '4px' }}></div>
+                      <div className='grid grid-cols-2 gap-3 mb-4'>
+                        <div className='bg-app-input rounded-xl p-3'>
+                          <div className='text-[10px] text-app-muted uppercase font-bold tracking-wide'>Provider</div>
+                          <div className='text-sm font-bold text-app-text mt-0.5'>{ssoConfig.provider?.replace('_', ' ').toUpperCase()}</div>
+                        </div>
+                        <div className='bg-app-input rounded-xl p-3'>
+                          <div className='text-[10px] text-app-muted uppercase font-bold tracking-wide'>Status</div>
+                          <div className='text-sm font-bold text-green-500 mt-0.5 flex items-center gap-1.5'>
+                            <span className='w-1.5 h-1.5 rounded-full bg-green-500' /> Configured
+                          </div>
+                        </div>
+                      </div>
+                      <p className='text-xs text-app-muted'>Client ID: {ssoConfig.client_id}</p>
+                      <p className='text-xs text-app-muted'>Scopes: {ssoConfig.scopes}</p>
+                      <div className='flex gap-3 mt-5'>
+                        <button onClick={() => setShowSSOForm(true)} className='text-xs font-bold px-4 py-2 rounded-xl border border-app-border bg-app-input text-app-muted hover:text-app-text transition-all'>Reconfigure</button>
+                        <button onClick={handleRemoveSSO} className='text-xs font-bold px-4 py-2 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10 transition-all'>Remove SSO</button>
                       </div>
                     </div>
-                  ))}
+                  ) : (
+                    <div className='text-center py-8'>
+                      <p className='text-sm text-app-muted mb-4'>SSO is not configured for this tenant</p>
+                      <button onClick={() => setShowSSOForm(true)} className='text-sm font-bold px-5 py-2.5 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20'>Configure SSO</button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Members Tab */}
+              {tab === 'members' && (
+                <div className='bg-app-card border border-app-border rounded-2xl p-6'>
+                  <h3 className='text-sm font-bold text-app-text uppercase tracking-widest mb-4'>Members ({members.length})</h3>
+                  <div className='divide-y divide-app-border/50'>
+                    {members.map((m) => (
+                      <div key={m.id} className='flex items-center justify-between py-2.5'>
+                        <span className='text-sm text-app-text'>{m.email}</span>
+                        <span className='text-[10px] px-2 py-0.5 rounded-full bg-app-input text-app-muted font-bold uppercase'>{m.role}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {members.length === 0 && <p className='text-sm text-app-muted'>No members</p>}
+                </div>
+              )}
+
+              {/* Usage Tab */}
+              {tab === 'usage' && usage && (
+                <div className='bg-app-card border border-app-border rounded-2xl p-6'>
+                  <h3 className='text-sm font-bold text-app-text uppercase tracking-widest mb-4'>Usage</h3>
+                  <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
+                    {[
+                      { label: 'Users', current: usage.current_users, max: usage.max_users, bar: 'bg-blue-500', text: 'text-blue-500' },
+                      { label: 'Documents', current: usage.current_documents, max: usage.max_documents, bar: 'bg-green-500', text: 'text-green-500' },
+                      { label: 'Queries Today', current: usage.queries_today, max: usage.max_queries_per_day, bar: 'bg-amber-500', text: 'text-amber-500' },
+                    ].map((item) => (
+                      <div key={item.label} className='bg-app-input rounded-xl p-4'>
+                        <div className='text-[10px] text-app-muted uppercase font-bold tracking-wide mb-2'>{item.label}</div>
+                        <div className={`text-lg font-bold ${item.text}`}>{item.current} <span className='text-xs text-app-muted font-normal'>/ {item.max}</span></div>
+                        <div className='mt-2 bg-app-border/50 rounded-full h-1.5 overflow-hidden'>
+                          <div className={`h-full rounded-full ${item.bar}`} style={{ width: `${Math.min((item.current / item.max) * 100, 100)}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className='flex items-center justify-center text-sm text-app-muted py-16'>
+              Select a tenant or create a new one
+            </div>
+          )}
+        </div>
+
+        {/* Create Tenant Modal */}
+        {showCreateTenant && (
+          <div className='fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4'>
+            <div className='bg-app-card border border-app-border rounded-2xl p-6 w-full max-w-md shadow-xl'>
+              <h3 className='text-sm font-bold text-app-text uppercase tracking-widest mb-4'>Create New Tenant</h3>
+              <div className='flex flex-col gap-3'>
+                <div>
+                  <label className={labelClass}>Organization Name</label>
+                  <input value={newTenant.name} onChange={(e) => setNewTenant({ ...newTenant, name: e.target.value })} className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}>Slug (lowercase, hyphens)</label>
+                  <input value={newTenant.slug} onChange={(e) => setNewTenant({ ...newTenant, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}>Domain (optional)</label>
+                  <input value={newTenant.domain} onChange={(e) => setNewTenant({ ...newTenant, domain: e.target.value })} className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}>Plan</label>
+                  <select value={newTenant.plan} onChange={(e) => setNewTenant({ ...newTenant, plan: e.target.value })} className={inputClass}>
+                    <option value='free'>Free</option>
+                    <option value='pro'>Pro</option>
+                    <option value='enterprise'>Enterprise</option>
+                  </select>
                 </div>
               </div>
-            )}
+              <div className='flex gap-3 mt-6 justify-end'>
+                <button onClick={() => setShowCreateTenant(false)} className='text-sm font-bold px-4 py-2 rounded-xl border border-app-border text-app-muted hover:text-app-text transition-all'>Cancel</button>
+                <button onClick={handleCreateTenant} className='text-sm font-bold px-5 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all'>Create</button>
+              </div>
+            </div>
           </div>
-        ) : (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6b7280' }}>
-            Select a tenant or create a new one
+        )}
+
+        {/* SSO Config Modal */}
+        {showSSOForm && (
+          <div className='fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4'>
+            <div className='bg-app-card border border-app-border rounded-2xl p-6 w-full max-w-md shadow-xl'>
+              <h3 className='text-sm font-bold text-app-text uppercase tracking-widest mb-4'>Configure SSO</h3>
+              <div className='flex flex-col gap-3'>
+                <div>
+                  <label className={labelClass}>Provider</label>
+                  <select value={ssoForm.provider} onChange={(e) => setSsoForm({ ...ssoForm, provider: e.target.value })} className={inputClass}>
+                    <option value='azure_ad'>Azure AD</option>
+                    <option value='okta'>Okta</option>
+                    <option value='google'>Google Workspace</option>
+                    <option value='keycloak'>Keycloak</option>
+                    <option value='custom'>Custom OIDC</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass}>Client ID</label>
+                  <input value={ssoForm.client_id} onChange={(e) => setSsoForm({ ...ssoForm, client_id: e.target.value })} className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}>Client Secret</label>
+                  <input type='password' value={ssoForm.client_secret} onChange={(e) => setSsoForm({ ...ssoForm, client_secret: e.target.value })} className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}>Metadata / Discovery URL</label>
+                  <input value={ssoForm.metadata_url} onChange={(e) => setSsoForm({ ...ssoForm, metadata_url: e.target.value })} className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}>Scopes</label>
+                  <input value={ssoForm.scopes} onChange={(e) => setSsoForm({ ...ssoForm, scopes: e.target.value })} className={inputClass} />
+                </div>
+              </div>
+              <div className='flex gap-3 mt-6 justify-end'>
+                <button onClick={() => setShowSSOForm(false)} className='text-sm font-bold px-4 py-2 rounded-xl border border-app-border text-app-muted hover:text-app-text transition-all'>Cancel</button>
+                <button onClick={handleConfigureSSO} className='text-sm font-bold px-5 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-all'>Save Configuration</button>
+              </div>
+            </div>
           </div>
         )}
       </div>
-
-      {/* Create Tenant Modal */}
-      {showCreateTenant && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ background: '#1f2937', borderRadius: '16px', padding: '24px', width: '420px', border: '1px solid #374151' }}>
-            <h3 style={{ margin: '0 0 16px', color: '#e5e7eb' }}>Create New Tenant</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <input placeholder="Organization Name *" value={newTenant.name} onChange={(e) => setNewTenant({ ...newTenant, name: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }} />
-              <input placeholder="Slug (lowercase, hyphens) *" value={newTenant.slug} onChange={(e) => setNewTenant({ ...newTenant, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }} />
-              <input placeholder="Domain (optional)" value={newTenant.domain} onChange={(e) => setNewTenant({ ...newTenant, domain: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }} />
-              <select value={newTenant.plan} onChange={(e) => setNewTenant({ ...newTenant, plan: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }}>
-                <option value="free">Free</option>
-                <option value="pro">Pro</option>
-                <option value="enterprise">Enterprise</option>
-              </select>
-            </div>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '16px', justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowCreateTenant(false)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #374151', background: 'transparent', color: '#d1d5db', cursor: 'pointer' }}>Cancel</button>
-              <button onClick={handleCreateTenant} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Create</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* SSO Config Modal */}
-      {showSSOForm && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ background: '#1f2937', borderRadius: '16px', padding: '24px', width: '450px', border: '1px solid #374151' }}>
-            <h3 style={{ margin: '0 0 16px', color: '#e5e7eb' }}>🔑 Configure SSO</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <select value={ssoForm.provider} onChange={(e) => setSsoForm({ ...ssoForm, provider: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }}>
-                <option value="azure_ad">Azure AD</option>
-                <option value="okta">Okta</option>
-                <option value="google">Google Workspace</option>
-                <option value="keycloak">Keycloak</option>
-                <option value="custom">Custom OIDC</option>
-              </select>
-              <input placeholder="Client ID *" value={ssoForm.client_id} onChange={(e) => setSsoForm({ ...ssoForm, client_id: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }} />
-              <input placeholder="Client Secret *" type="password" value={ssoForm.client_secret} onChange={(e) => setSsoForm({ ...ssoForm, client_secret: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }} />
-              <input placeholder="Metadata URL / Discovery URL" value={ssoForm.metadata_url} onChange={(e) => setSsoForm({ ...ssoForm, metadata_url: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }} />
-              <input placeholder="Scopes" value={ssoForm.scopes} onChange={(e) => setSsoForm({ ...ssoForm, scopes: e.target.value })} style={{ padding: '10px', borderRadius: '8px', border: '1px solid #374151', background: '#111827', color: '#fff' }} />
-            </div>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '16px', justifyContent: 'flex-end' }}>
-              <button onClick={() => setShowSSOForm(false)} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid #374151', background: 'transparent', color: '#d1d5db', cursor: 'pointer' }}>Cancel</button>
-              <button onClick={handleConfigureSSO} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: '#6366f1', color: '#fff', cursor: 'pointer', fontWeight: 600 }}>Save Configuration</button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
     </Layout>
+  );
+}
+
+function Field({ label, children }) {
+  return (
+    <div>
+      <label className={labelClass}>{label}</label>
+      <div className='text-sm text-app-text mt-1'>{children}</div>
+    </div>
   );
 }
